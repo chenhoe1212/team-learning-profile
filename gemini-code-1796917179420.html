@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEAM 小学生学习偏好与天赋自测卡 | Primary Learning Profile</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 PDF 与高清图片导出库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- 引入中英文字体 Noto Sans SC 与 Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FAF6EF;
+            color: #243838;
+        }
+        /* 自定义选项按钮选中态 */
+        .opt-btn {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .opt-btn:active {
+            transform: scale(0.97);
+        }
+        .opt-btn.selected-2 {
+            background-color: #0E8A8A;
+            color: #FFFFFF;
+            border-color: #0E8A8A;
+            box-shadow: 0 4px 12px rgba(14, 138, 138, 0.28);
+        }
+        .opt-btn.selected-1 {
+            background-color: #EE8135;
+            color: #FFFFFF;
+            border-color: #EE8135;
+            box-shadow: 0 4px 12px rgba(238, 129, 53, 0.25);
+        }
+        .opt-btn.selected-0 {
+            background-color: #64748B;
+            color: #FFFFFF;
+            border-color: #64748B;
+            box-shadow: 0 4px 10px rgba(100, 116, 139, 0.22);
+        }
+        /* 题目卡片状态 */
+        .q-card {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .q-card.answered {
+            border-color: rgba(14, 138, 138, 0.35);
+            background-color: #FFFFFF;
+        }
+        /* 报告标准页视觉效果 */
+        .report-a4-page {
+            background-color: #FFFFFF;
+            border: 2px solid #D5ECEA;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(14, 138, 138, 0.08);
+        }
+        /* Toast 动画 */
+        #toastBox {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #toastBox.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+            pointer-events: auto;
+        }
+        #toastBox.hide {
+            opacity: 0;
+            transform: translate(-50%, 20px);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-[#0E8A8A]/20">
+
+    <!-- 顶部品牌与导航容器 -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+        <header class="bg-white rounded-3xl shadow-sm border-2 border-[#0E8A8A]/20 p-5 sm:p-7">
+            <!-- 第一行：TEAM Logo + 语言切换 + 模式切换 + 重设按钮 -->
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+                <!-- TEAM Logo（连点3次静默触发导师示例演示模式） -->
+                <div id="topLogoTrigger" onclick="handleLogoSecretClick()" class="flex items-center gap-3 cursor-pointer select-none" title="Teenagers Affirmation Movement (TEAM)">
+                    <div id="headerLogoSlot" class="w-36 sm:w-44"></div>
+                    <div class="hidden sm:block border-l-2 border-[#0E8A8A]/20 pl-3">
+                        <div class="text-xs font-bold tracking-wider text-[#0E8A8A] uppercase">Learning Discovery</div>
+                        <div id="headerSubtitle" class="text-sm font-extrabold text-[#243838]">小学生学习偏好与天赋自测卡</div>
+                    </div>
+                </div>
+
+                <!-- 右侧：语言切换胶囊 + 模式切换 + 重设 -->
+                <div class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
+                    <!-- 中/英一键切换器 -->
+                    <div class="inline-flex items-center bg-[#FAF6EF] p-1 rounded-2xl border-2 border-[#0E8A8A]/25" role="group" aria-label="Language Switcher">
+                        <button id="btnLangZh" type="button" onclick="setLanguage('zh')"
+                            class="px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm">
+                            中文
+                        </button>
+                        <button id="btnLangEn" type="button" onclick="setLanguage('en')"
+                            class="px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]">
+                            English
+                        </button>
+                    </div>
+
+                    <button id="btnModeInteractive" type="button" onclick="switchMode('interactive')"
+                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all">
+                        💻 互动自测模式
+                    </button>
+                    <button id="btnModeGuide" type="button" onclick="switchMode('guide')"
+                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#FBF0DF] text-[#9A5B13] hover:bg-[#F5E1C2] transition-all">
+                        📖 5分钟开场导览
+                    </button>
+                    <button id="btnModePaper" type="button" onclick="switchMode('paper')"
+                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all">
+                        📄 纸质版问卷 (下载PDF)
+                    </button>
+                    <button id="btnTopReset" type="button" onclick="resetQuiz()"
+                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
+                        🔄 重设全部内容
+                    </button>
+                </div>
+            </div>
+
+            <!-- 小学生基本信息填写区（仅在互动模式显示） -->
+            <div id="studentInfoBar" class="mt-6 pt-5 border-t-2 border-dashed border-[#0E8A8A]/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+                <div>
+                    <label for="studentName" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                        <span id="lblStudentName">🧒 你的名字</span> <span class="text-[#E6245B]">*</span>
+                    </label>
+                    <input type="text" id="studentName" placeholder="例如：林伟明 / Lim Wei Ming"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                </div>
+                <div>
+                    <label for="studentGrade" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                        <span id="lblStudentGrade">🎒 就读年级</span> <span class="text-[#E6245B]">*</span>
+                    </label>
+                    <select id="studentGrade"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                        <!-- 选项由 JS 按语言动态填充 -->
+                    </select>
+                </div>
+                <div>
+                    <label for="parentPhone" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                        <span id="lblParentPhone">📞 家长联络号码</span> <span class="text-[#E6245B]">*</span>
+                    </label>
+                    <input type="tel" id="parentPhone" placeholder="例如：012-3456789"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                </div>
+                <div>
+                    <label for="testDate" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                        <span id="lblTestDate">📅 评估日期</span>
+                    </label>
+                    <input type="date" id="testDate"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <!-- ==================== 视图一：5 分钟开场导览卡（现场辅助工具） ==================== -->
+    <section id="guideModeSection" class="hidden max-w-5xl mx-auto px-3 sm:px-6 mt-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#EE8135]/30 shadow-sm">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span id="guideBadge" class="inline-block px-4 py-1 rounded-full bg-[#FBF0DF] text-[#C86419] text-xs font-extrabold tracking-wider mb-2">
+                    30 分钟测评 · 前 5 分钟暖场导览
+                </span>
+                <h2 id="guideTitle" class="text-2xl sm:text-3xl font-black text-[#243838]">欢迎来到「学习超能力大探索」🚀</h2>
+                <p id="guideDesc" class="text-sm sm:text-base text-gray-600 mt-2">
+                    每个孩子的大脑都有自己最喜欢的接收方式，找到对了的方法，学习就会变得更轻松！
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- 导览卡 1 -->
+                <div class="bg-[#FAF6EF] rounded-2xl p-5 border-2 border-[#0E8A8A]/20 flex flex-col">
+                    <div class="text-4xl mb-3">🎈</div>
+                    <h3 id="guideCard1Title" class="text-lg font-extrabold text-[#0E8A8A] mb-2">1. 这不是考试，完全不打分</h3>
+                    <p id="guideCard1Text" class="text-sm text-gray-600 leading-relaxed flex-grow"></p>
+                </div>
+                <!-- 导览卡 2 -->
+                <div class="bg-[#E6F4F3] rounded-2xl p-5 border-2 border-[#0E8A8A]/25 flex flex-col">
+                    <div class="text-4xl mb-3">🧠</div>
+                    <h3 id="guideCard2Title" class="text-lg font-extrabold text-[#0E8A8A] mb-2">2. 寻找大脑的 4 条吸收通道</h3>
+                    <ul id="guideCard2List" class="text-sm text-gray-700 space-y-1.5 flex-grow"></ul>
+                </div>
+                <!-- 导览卡 3 -->
+                <div class="bg-[#FBF0DF] rounded-2xl p-5 border-2 border-[#EE8135]/30 flex flex-col">
+                    <div class="text-4xl mb-3">🌟</div>
+                    <h3 id="guideCard3Title" class="text-lg font-extrabold text-[#C86419] mb-2">3. 解锁 8 大闪亮天赋勋章</h3>
+                    <p id="guideCard3Text" class="text-sm text-gray-700 leading-relaxed flex-grow"></p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button id="btnGuideStart" type="button" onclick="switchMode('interactive')"
+                    class="px-8 py-3.5 rounded-2xl bg-[#0E8A8A] hover:bg-[#0B6F6F] text-white font-extrabold text-base shadow-lg shadow-[#0E8A8A]/25 transition-all">
+                    🚀 准备好了！开始 28 题超能力探索
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 视图二：互动自测模式 ==================== -->
+    <main id="interactiveModeSection" class="max-w-5xl mx-auto px-3 sm:px-6 mt-5">
+
+        <!-- 吸顶答题进度条（完全隐藏分数，仅显示进度） -->
+        <div id="quizProgressWrapper" class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:px-5 shadow-md border-2 border-[#0E8A8A]/20 mb-6">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2 gap-2">
+                <span class="text-[#0E8A8A] flex items-center gap-1.5">
+                    <span>✨</span>
+                    <span id="progressLabel">小勇士答题进度（没有对错，凭直觉选哦！）</span>
+                </span>
+                <span id="progressText" class="px-2.5 py-0.5 rounded-full bg-[#E6F4F3] text-[#0E8A8A] shrink-0">已完成 0 / 28 题</span>
+            </div>
+            <div class="w-full h-3 bg-[#FAF6EF] rounded-full overflow-hidden border border-[#0E8A8A]/15">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-[#0E8A8A] via-[#EE8135] to-[#F4CB2A] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 问卷题目区域 -->
+        <div id="quizQuestionsArea" class="space-y-8">
+            <!-- 第一部分：VARK 学习风格（1-12题） -->
+            <section class="bg-[#E6F4F3]/70 rounded-3xl p-4 sm:p-6 border-2 border-[#0E8A8A]/20">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#0E8A8A] text-white flex items-center justify-center text-xl font-black shadow-sm shrink-0">1</div>
+                    <div>
+                        <h2 id="part1Title" class="text-lg sm:text-xl font-black text-[#0E8A8A]">第一关：我最喜欢的学习方式（第 1 – 12 题）</h2>
+                        <p id="part1Subtitle" class="text-xs sm:text-sm text-gray-600">回想平时在华小、补习班或家里温习功课的时候，哪种感觉最像你？</p>
+                    </div>
+                </div>
+                <div id="part1Container" class="space-y-3.5"></div>
+            </section>
+
+            <!-- 第二部分：八大多元智能（13-28题） -->
+            <section class="bg-[#FBF0DF]/75 rounded-3xl p-4 sm:p-6 border-2 border-[#EE8135]/25">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#EE8135] text-white flex items-center justify-center text-xl font-black shadow-sm shrink-0">2</div>
+                    <div>
+                        <h2 id="part2Title" class="text-lg sm:text-xl font-black text-[#C86419]">第二关：我的闪亮天赋雷达（第 13 – 28 题）</h2>
+                        <p id="part2Subtitle" class="text-xs sm:text-sm text-gray-600">看看下面这些平时喜欢做或擅长的事情，选出最像你的表情吧！</p>
+                    </div>
+                </div>
+                <div id="part2Container" class="space-y-3.5"></div>
+            </section>
+
+            <!-- 提交按钮区 -->
+            <div class="text-center pt-2 pb-6">
+                <button id="btnSubmitQuiz" type="button" onclick="generateReport(false)"
+                    class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-[#0E8A8A] to-[#13A4A4] hover:from-[#0B7171] hover:to-[#0E8A8A] text-white font-black text-lg shadow-xl shadow-[#0E8A8A]/25 transition-all transform hover:-translate-y-0.5">
+                    🎉 完成测试！解锁我的专属学习超能力报告
+                </button>
+                <p id="submitHint" class="text-xs text-gray-500 mt-3">系统将自动分析孩子的学习通道与八大智能分布，并生成可下载的 A4 专业诊断档案</p>
+            </div>
+        </div>
+
+        <!-- ==================== 报告输出区域（双页专业诊断档案） ==================== -->
+        <section id="reportSection" class="hidden mt-4">
+            <!-- 顶部导师署名、Google Drive 自动同步状态与导出操作栏 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 mb-5 border-2 border-[#0E8A8A]/30 shadow-md space-y-3.5">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+                    <div class="text-sm font-bold text-[#0E8A8A] flex items-center gap-2">
+                        <span class="text-lg">🎉</span>
+                        <span id="reportToolbarTitle">专属专业诊断档案已生成！可按需微调导师署名：</span>
+                    </div>
+                    <div class="flex items-center gap-2 w-full lg:w-auto">
+                        <label id="lblAssessorName" for="assessorNameInput" class="text-xs font-bold text-gray-600 shrink-0">👨‍🏫 指导导师：</label>
+                        <input type="text" id="assessorNameInput" value="TEAM 学习力指导导师" oninput="syncAssessorInfo()"
+                            class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-[#FAF6EF] border border-[#0E8A8A]/35 text-xs sm:text-sm font-bold text-[#243838] focus:outline-none focus:border-[#0E8A8A]">
+                    </div>
+                </div>
+
+                <!-- 导出与云端归档按钮行 -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-gray-100">
+                    <button id="btnDownloadReportPdf" type="button" onclick="exportReportToPDF()"
+                        class="px-4 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0B6E6E] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                        <span>📥</span><span id="txtBtnReportPdf">下载双页专业报告 (A4 PDF)</span>
+                    </button>
+                    <button id="btnDownloadReportPng" type="button" onclick="exportReportToPNG()"
+                        class="px-4 py-2.5 rounded-xl bg-[#EE8135] hover:bg-[#D46B22] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                        <span>🖼️</span><span id="txtBtnReportPng">保存信笺高清长图 (PNG)</span>
+                    </button>
+                    <button id="btnManualSyncDrive" type="button" onclick="uploadReportPngToDrive(true)"
+                        class="px-4 py-2.5 rounded-xl bg-[#E6F4F3] hover:bg-[#D2ECEA] text-[#0E8A8A] font-bold text-xs sm:text-sm border border-[#0E8A8A]/30 transition-all flex items-center gap-1.5">
+                        <span>☁️</span><span id="txtBtnSyncDrive">重新同步至 Google Drive</span>
+                    </button>
+                    <button id="btnBottomReset" type="button" onclick="resetQuiz()"
+                        class="ml-auto px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm border border-rose-200 transition-all">
+                        🔄 重新测试 / 重设
+                    </button>
+                </div>
+
+                <!-- Google Drive 自动归档状态指示条 -->
+                <div id="driveSyncStatus" class="text-xs font-medium px-3.5 py-2 rounded-xl bg-[#FAF6EF] text-gray-600 border border-gray-200 flex items-center gap-2">
+                    <span>☁️</span>
+                    <span id="driveSyncText">等待生成报告后自动归档至老师 Google Drive...</span>
+                </div>
+            </div>
+
+            <!-- 报告主体容器：严格双页 A4 结构，确保 PDF 零截断 -->
+            <div id="reportCaptureArea" class="space-y-6">
+
+                <!-- ===== 报告第 1 页：档案抬头 + 学习风格深度解析 + 三大主科秘籍 ===== -->
+                <div id="reportPage1" class="report-a4-page p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <!-- 顶部档案抬头 -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b-2 border-[#0E8A8A]/25">
+                            <div class="flex items-center gap-3.5">
+                                <div id="reportLogoSlot" class="w-32 sm:w-36 shrink-0"></div>
+                                <div class="border-l-2 border-[#0E8A8A]/25 pl-3.5">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#EE8135]">Primary Learning Profile</div>
+                                    <h2 id="rptHeaderTitle" class="text-lg sm:text-2xl font-black text-[#243838]">小学生学习偏好与天赋诊断档案</h2>
+                                    <p id="rptHeaderTheory" class="text-[11px] text-gray-500 mt-0.5">理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论</p>
+                                </div>
+                            </div>
+                            <div class="bg-[#FAF6EF] px-4 py-2.5 rounded-2xl border border-[#0E8A8A]/30 text-center sm:text-right w-full sm:w-auto shrink-0">
+                                <div class="text-lg font-black text-[#243838]" id="reportStudentName">学生姓名</div>
+                                <div class="text-xs font-bold text-[#0E8A8A]" id="reportStudentMeta">三年级 · 2026-12-10</div>
+                                <div class="text-xs font-bold text-[#4B6363] mt-0.5" id="reportParentPhone">📞 家长联络：012-3456789</div>
+                                <div class="text-[10px] font-mono text-gray-500 mt-0.5" id="reportIdDisplay">档案编号：TEAM-LPA-2026</div>
+                            </div>
+                        </div>
+
+                        <!-- 模块一：核心学习通道诊断 -->
+                        <div class="mt-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-6 rounded-full bg-[#0E8A8A]"></span>
+                                <h3 id="rptSec1Title" class="text-base sm:text-lg font-black text-[#0E8A8A]">一、大脑核心学习通道诊断（孩子怎么学最快？）</h3>
+                            </div>
+                            <div id="varkSummaryCard" class="rounded-2xl p-5 bg-gradient-to-br from-[#E6F4F3] to-[#FAF6EF] border-2 border-[#0E8A8A]/25"></div>
+                        </div>
+
+                        <!-- 模块二：三大主科提分秘籍 -->
+                        <div class="mt-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-6 rounded-full bg-[#EE8135]"></span>
+                                <h3 id="rptSec2Title" class="text-base sm:text-lg font-black text-[#C86419]">二、贴合孩子通道的「三大主科」提分秘籍</h3>
+                            </div>
+                            <div id="subjectStrategiesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- 第 1 页标准品牌页脚（PNG 导出时自动隐藏） -->
+                    <div class="pdf-only-footer mt-6 pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
+                        <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
+                        <span id="rptP1FooterRight">第 1 页 / 共 2 页 · 学习通道与主科策略诊断</span>
+                    </div>
+                </div>
+
+                <!-- ===== 报告第 2 页：八大多元智能全景图谱 + Top 2 天赋解析 + 家长 Do's/Don'ts + 导师署名 ===== -->
+                <div id="reportPage2" class="report-a4-page p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <!-- 第 2 页续页小抬头（PNG 导出时自动隐藏） -->
+                        <div class="pdf-only-header flex items-center justify-between pb-3 mb-5 border-b border-gray-200 text-xs text-gray-500">
+                            <span id="rptP2ContTitle" class="font-bold text-[#0E8A8A]">TEAM 小学生学习偏好与天赋诊断档案（续页）</span>
+                            <span>
+                                <strong id="reportStudentNameP2" class="text-[#243838]">学生姓名</strong> ·
+                                <span id="reportIdDisplayP2" class="font-mono">TEAM-LPA-2026</span>
+                            </span>
+                        </div>
+
+                        <!-- 模块三：八大多元智能全景定性图谱 -->
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-6 rounded-full bg-[#0E8A8A]"></span>
+                                    <h3 id="rptSec3Title" class="text-base sm:text-lg font-black text-[#0E8A8A]">三、八大多元智能全景图谱（定性分布，非考试分数）</h3>
+                                </div>
+                                <span id="rptSec3Legend" class="text-[11px] text-gray-500">🏆 核心闪亮天赋 · ✨ 优势潜能区 · 🌱 稳步成长区</span>
+                            </div>
+                            <div id="allMiSpectrumGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FAF6EF] p-4 rounded-2xl border border-[#0E8A8A]/20"></div>
+                        </div>
+
+                        <!-- 模块四：两大核心闪亮天赋深度解析 -->
+                        <div class="mt-5">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-6 rounded-full bg-[#E6245B]"></span>
+                                <h3 id="rptSec4Title" class="text-base sm:text-lg font-black text-[#C41D4C]">四、孩子最耀眼的「两大核心天赋勋章」</h3>
+                            </div>
+                            <div id="top2MiContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                        </div>
+
+                        <!-- 模块五：家长与补习老师日常引导 Do's & Don'ts 避坑表 -->
+                        <div class="mt-5">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-6 rounded-full bg-[#EE8135]"></span>
+                                <h3 id="rptSec5Title" class="text-base sm:text-lg font-black text-[#C86419]">五、家长与老师日常引导「黄金避坑指南」</h3>
+                            </div>
+                            <div id="parentDosDontsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5"></div>
+                        </div>
+
+                        <!-- 机构信息与导师署名栏 -->
+                        <div class="bg-[#FAF6EF] rounded-xl p-4 border-2 border-dashed border-[#0E8A8A]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+                            <div class="space-y-1">
+                                <div id="rptDisclaimer" class="text-gray-500">本报告结合学生现场作答倾向生成，旨在协助家长与教师制定个性化学习支持策略。</div>
+                                <div id="rptOrgUnit" class="font-bold text-[#0E8A8A]">评估与指导单位：Teenagers Affirmation Movement (TEAM)</div>
+                            </div>
+                            <div class="flex items-center gap-6 shrink-0 pt-2 sm:pt-0">
+                                <div>
+                                    <div id="rptLblFacilitator" class="text-[11px] text-gray-400 mb-0.5">测评解读导师</div>
+                                    <div id="reportAssessorSign" class="font-extrabold text-sm text-[#243838] border-b border-gray-400 pb-0.5 min-w-[120px]">TEAM 学习力指导导师</div>
+                                </div>
+                                <div>
+                                    <div id="rptLblSignDate" class="text-[11px] text-gray-400 mb-0.5">出具日期</div>
+                                    <div id="reportSignDate" class="font-bold text-sm text-[#243838] border-b border-gray-400 pb-0.5 min-w-[90px]">2026-12-10</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第 2 页标准品牌页脚（PNG 导出时自动隐藏） -->
+                    <div class="pdf-only-footer mt-6 pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
+                        <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
+                        <span id="rptP2FooterRight">第 2 页 / 共 2 页 · 多元智能全景与行动指南</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 视图三：纸质版空白问卷（双页标准 A4，一键下载 PDF） ==================== -->
+    <section id="paperModeSection" class="hidden max-w-5xl mx-auto px-3 sm:px-6 mt-6">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 mb-5 border-2 border-[#0E8A8A]/30 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div id="paperToolbarDesc" class="text-sm font-bold text-[#243838]">
+                📄 线下纸质版空白问卷预览（标准双页 A4 排版，可直接下载 PDF 双面打印发放）
+            </div>
+            <button id="btnDownloadPaperPdf" type="button" onclick="exportPaperToPDF()"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0B6E6E] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                <span>📥</span><span id="txtBtnPaperPdf">下载双页空白问卷 (A4 PDF)</span>
+            </button>
+        </div>
+
+        <div class="space-y-6">
+            <!-- 纸质版第 1 页 -->
+            <div id="paperPage1" class="bg-white rounded-2xl shadow-sm border border-gray-300 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b-2 border-[#0E8A8A]">
+                        <div id="paperLogoSlot" class="w-36"></div>
+                        <div class="text-right">
+                            <h2 id="paperHeaderTitle" class="text-xl font-black text-[#0E8A8A]">小学生学习偏好与天赋自测问卷</h2>
+                            <p id="paperHeaderSub" class="text-xs text-gray-500">Learning Styles (VARK) &amp; Multiple Intelligences Self-Check</p>
+                        </div>
+                    </div>
+
+                    <!-- 学生填写信息栏（含家长联络号码） -->
+                    <div id="paperStudentInfoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 bg-[#FAF6EF] p-4 rounded-xl border border-[#0E8A8A]/30 mb-5 text-sm font-bold text-[#243838]"></div>
+
+                    <div id="paperInstructionBox" class="bg-[#E6F4F3] px-4 py-2.5 rounded-xl text-xs text-[#243838] mb-4"></div>
+
+                    <h3 id="paperPart1Title" class="text-sm font-black text-[#0E8A8A] mb-2">第一部分：我最喜欢的学习方式（第 1 – 12 题）</h3>
+                    <table class="w-full text-xs border-collapse border border-gray-300 mb-4">
+                        <thead>
+                            <tr class="bg-[#0E8A8A] text-white">
+                                <th id="thP1No" class="border border-gray-300 px-2 py-2 w-10 text-center">题号</th>
+                                <th id="thP1Item" class="border border-gray-300 px-3 py-2 text-left">平时学习的习惯与感觉</th>
+                                <th id="thP1Opt2" class="border border-gray-300 px-2 py-2 w-20 text-center">🌟 很像我</th>
+                                <th id="thP1Opt1" class="border border-gray-300 px-2 py-2 w-20 text-center">😊 有一点</th>
+                                <th id="thP1Opt0" class="border border-gray-300 px-2 py-2 w-20 text-center">☁️ 不太像</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paperPart1Body"></tbody>
+                    </table>
+                </div>
+
+                <!-- 纸质版第 1 页页脚 -->
+                <div class="pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500">
+                    <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
+                    <span id="paperP1PageNum">第 1 页 / 共 2 页</span>
+                </div>
+            </div>
+
+            <!-- 纸质版第 2 页 -->
+            <div id="paperPage2" class="bg-white rounded-2xl shadow-sm border border-gray-300 p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <h3 id="paperPart2Title" class="text-sm font-black text-[#C86419] mb-2">第二部分：我的闪亮天赋雷达（第 13 – 28 题）</h3>
+                    <table class="w-full text-xs border-collapse border border-gray-300 mb-5">
+                        <thead>
+                            <tr class="bg-[#EE8135] text-white">
+                                <th id="thP2No" class="border border-gray-300 px-2 py-2 w-10 text-center">题号</th>
+                                <th id="thP2Item" class="border border-gray-300 px-3 py-2 text-left">平时喜欢做或擅长的事情</th>
+                                <th id="thP2Opt2" class="border border-gray-300 px-2 py-2 w-20 text-center">🌟 很像我</th>
+                                <th id="thP2Opt1" class="border border-gray-300 px-2 py-2 w-20 text-center">😊 有一点</th>
+                                <th id="thP2Opt0" class="border border-gray-300 px-2 py-2 w-20 text-center">☁️ 不太像</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paperPart2Body"></tbody>
+                    </table>
+
+                    <!-- 导师专用快速统计区 -->
+                    <div id="paperScoringBox" class="bg-[#FAF6EF] p-4 rounded-xl border-2 border-dashed border-[#0E8A8A]/40 text-xs"></div>
+                </div>
+
+                <!-- 纸质版第 2 页页脚 -->
+                <div class="pt-3 mt-5 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500">
+                    <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
+                    <span id="paperP2PageNum">第 2 页 / 共 2 页</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部提示 Toast（替代浏览器原生 alert） -->
+    <div id="toastBox" class="hide fixed bottom-6 left-1/2 z-50 bg-[#243838] text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl border border-white/15 max-w-[90vw] text-center">
+        提示信息
+    </div>
+
+    <script>
+        // ==================== 1. TEAM 矢量 Logo 生成器（独立渐变 ID 防多实例冲突） ====================
+        let svgIdCounter = 0;
+        function getTeamLogoSVG() {
+            svgIdCounter++;
+            const gradId = `teamGrad_${svgIdCounter}`;
+            return `
+                <svg viewBox="0 0 320 118" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto block">
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2792C3"/>
+                            <stop offset="55%" stop-color="#1A7D8A"/>
+                            <stop offset="100%" stop-color="#1E6B5C"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 24 H76 M49 24 V78" stroke="url(#${gradId})" stroke-width="14" stroke-linecap="round" fill="none"/>
+                    <rect x="118" y="13" width="32" height="14" rx="7" fill="#EE8135"/>
+                    <rect x="97" y="42" width="53" height="14" rx="7" fill="#E6245B"/>
+                    <rect x="75" y="70" width="75" height="14" rx="7" fill="#F4CB2A"/>
+                    <path d="M168 78 L195 22 L222 78 M179 59 H211" stroke="url(#${gradId})" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <path d="M245 78 V24 L274 60 L303 24 V78" stroke="url(#${gradId})" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <text x="160" y="106" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1.2" fill="#243838">
+                        <tspan fill="#EE8135">T</tspan>EENAGERS <tspan fill="#E6245B">A</tspan>FFIRMATION <tspan fill="#E5B618">M</tspan>OVEMENT
+                    </text>
+                </svg>
+            `;
+        }
+
+        // ==================== 2. 完整双语界面词典 (zh / en) ====================
+        const UI_TEXT = {
+            zh: {
+                docTitle: 'TEAM 小学生学习偏好与天赋自测卡',
+                headerSubtitle: '小学生学习偏好与天赋自测卡',
+                btnInteractive: '💻 互动自测模式',
+                btnGuide: '📖 5分钟开场导览',
+                btnPaper: '📄 纸质版问卷 (下载PDF)',
+                btnTopReset: '🔄 重设全部内容',
+                lblName: '🧒 你的名字',
+                phName: '例如：林伟明 / Lim Wei Ming',
+                lblGrade: '🎒 就读年级',
+                gradePlaceholder: '-- 请选择年级 --',
+                grades: [
+                    '一年级 (Standard 1)', '二年级 (Standard 2)', '三年级 (Standard 3)',
+                    '四年级 (Standard 4)', '五年级 (Standard 5)', '六年级 (Standard 6)',
+                    '其他 (Other)'
+                ],
+                lblPhone: '📞 家长联络号码',
+                phPhone: '例如：012-3456789',
+                lblDate: '📅 评估日期',
+
+                guideBadge: '30 分钟测评 · 前 5 分钟暖场导览',
+                guideTitle: '欢迎来到「学习超能力大探索」🚀',
+                guideDesc: '每个孩子的大脑都有自己最喜欢的接收方式，找到对了的方法，学习就会变得更轻松！',
+                guideCard1Title: '1. 这不是考试，完全不打分',
+                guideCard1Text: '这里没有对与错，也不会算分数！就像有人爱吃鸡饭、有人爱吃椰浆饭，只要凭<strong>第一直觉</strong>选出最像自己的选项，结果就最准确。',
+                guideCard2Title: '2. 寻找大脑的 4 条吸收通道',
+                guideCard2List: [
+                    '👀 <strong>视觉型 (V)</strong>：看图片、颜色、图表记得最快',
+                    '👂 <strong>听觉型 (A)</strong>：听讲解、大声念出来记得最牢',
+                    '📝 <strong>读写型 (R)</strong>：看文字、做笔记、写下来最稳',
+                    '🤸 <strong>动觉型 (K)</strong>：动手做、做实验、边动边学最棒'
+                ],
+                guideCard3Title: '3. 解锁 8 大闪亮天赋勋章',
+                guideCard3Text: '基于哈佛大学加德纳<strong>多元智能理论</strong>，我们会帮孩子扫描在语言、逻辑、画图、运动、音乐、人际、自省与自然观察 8 大领域的闪亮潜能！',
+                btnGuideStart: '🚀 准备好了！开始 28 题超能力探索',
+
+                progressLabel: '小勇士答题进度（没有对错，凭直觉选哦！）',
+                progressCount: (done, total) => `已完成 ${done} / ${total} 题`,
+                part1Title: '第一关：我最喜欢的学习方式（第 1 – 12 题）',
+                part1Subtitle: '回想平时在华小、补习班或家里温习功课的时候，哪种感觉最像你？',
+                part2Title: '第二关：我的闪亮天赋雷达（第 13 – 28 题）',
+                part2Subtitle: '看看下面这些平时喜欢做或擅长的事情，选出最像你的表情吧！',
+                opt2: '🌟 很像我',
+                opt1: '😊 有一点',
+                opt0: '☁️ 不太像',
+                btnSubmit: '🎉 完成测试！解锁我的专属学习超能力报告',
+                submitHint: '系统将自动分析孩子的学习通道与八大智能分布，并生成可下载的 A4 专业诊断档案',
+
+                defaultAssessor: 'TEAM 学习力指导导师',
+                reportToolbarTitle: '专属专业诊断档案已生成！可按需微调导师署名：',
+                lblAssessor: '👨‍🏫 指导导师：',
+                btnReportPdf: '下载双页专业报告 (A4 PDF)',
+                btnReportPng: '保存信笺高清长图 (PNG)',
+                btnSyncDrive: '重新同步至 Google Drive',
+                btnBottomReset: '🔄 重新测试 / 重设',
+                driveWaiting: '等待生成报告后自动归档至老师 Google Drive...',
+                driveUploading: '正在将信笺版高清 PNG 报告自动归档至老师 Google Drive...',
+                driveSuccess: (fn, phone) => `已自动归档至老师 Google Drive（文件名：${fn}，含家长联络：${phone}）`,
+                driveFail: '自动云端同步受网络影响未完成，您仍可点击上方按钮手动下载 PDF/PNG 或重试同步。',
+
+                rptHeaderTitle: '小学生学习偏好与天赋诊断档案',
+                rptHeaderTheory: '理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论',
+                rptPhonePrefix: '📞 家长联络：',
+                rptIdPrefix: '档案编号：',
+                rptSec1Title: '一、大脑核心学习通道诊断（孩子怎么学最快？）',
+                rptSec2Title: '二、贴合孩子通道的「三大主科」提分秘籍',
+                rptP1FooterRight: '第 1 页 / 共 2 页 · 学习通道与主科策略诊断',
+                rptP2ContTitle: 'TEAM 小学生学习偏好与天赋诊断档案（续页）',
+                rptSec3Title: '三、八大多元智能全景图谱（定性分布，非考试分数）',
+                rptSec3Legend: '🏆 核心闪亮天赋 · ✨ 优势潜能区 · 🌱 稳步成长区',
+                rptSec4Title: '四、孩子最耀眼的「两大核心天赋勋章」',
+                rptSec5Title: '五、家长与老师日常引导「黄金避坑指南」',
+                rptDisclaimer: '本报告结合学生现场作答倾向生成，旨在协助家长与教师制定个性化学习支持策略。',
+                rptOrgUnit: '评估与指导单位：Teenagers Affirmation Movement (TEAM)',
+                rptLblFacilitator: '测评解读导师',
+                rptLblSignDate: '出具日期',
+                rptP2FooterRight: '第 2 页 / 共 2 页 · 多元智能全景与行动指南',
+                pngUnifiedSub: '小学生学习风格与多元智能专属诊断档案',
+
+                varkCertDual: '⚡ 双核学习超能力认证',
+                varkCertSingle: '⚡ 主导学习超能力认证',
+                varkTierDual: '🌟 核心双主导',
+                varkTierPrimary: '🌟 核心主导通道',
+                varkTierSecondary: '✨ 辅助加强通道',
+                varkTierRegular: '普通通道',
+                varkDualExtra: (title) => `同时孩子在<strong>【${title}】</strong>也表现突出，双管齐下学习效果最佳！`,
+                varkSingleExtra: (title) => `此外，孩子也具备良好的<strong>【${title}】</strong>作为辅助支撑，课堂上结合这两种方式会更加投入。`,
+                miTierCore: '🏆 核心闪亮天赋',
+                miTierStrong: '✨ 优势潜能区',
+                miTierGrow: '🌱 稳步成长区',
+                miBadgeLabel: (n) => `天赋勋章 #${n}`,
+                miNurtureLabel: '🌱 优势发挥建议：',
+                dosTitle: '✅ 建议这样做（Do\'s · 顺着天赋教）',
+                dontsTitle: '❌ 尽量避免这样做（Don\'ts · 避坑雷区）',
+
+                paperToolbarDesc: '📄 线下纸质版空白问卷预览（标准双页 A4 排版，可直接下载 PDF 双面打印发放）',
+                btnPaperPdf: '下载双页空白问卷 (A4 PDF)',
+                paperHeaderTitle: '小学生学习偏好与天赋自测问卷',
+                paperHeaderSub: 'Learning Styles (VARK) & Multiple Intelligences Self-Check',
+                paperStudentInfoHtml: `
+                    <div>学生姓名：____________________________</div>
+                    <div>就读年级：Standard ______ ( ____ 班)</div>
+                    <div>家长联络号码：____________________ <span class="text-[10px] font-normal text-gray-500">(例: 012-3456789)</span></div>
+                    <div>评估日期：______ 年 ____ 月 ____ 日</div>
+                `,
+                paperInstructionHtml: '<strong>💡 作答说明：</strong> 这不是考试，没有对错之分！请凭第一直觉在最像你的格子内打勾（✓）：<strong>很像我</strong> / <strong>有一点</strong> / <strong>不太像</strong>。',
+                paperPart1Title: '第一部分：我最喜欢的学习方式（第 1 – 12 题）',
+                paperPart2Title: '第二部分：我的闪亮天赋雷达（第 13 – 28 题）',
+                thNo: '题号',
+                thP1Item: '平时学习的习惯与感觉',
+                thP2Item: '平时喜欢做或擅长的事情',
+                paperP1PageNum: '第 1 页 / 共 2 页',
+                paperP2PageNum: '第 2 页 / 共 2 页',
+                paperScoringHtml: `
+                    <div class="font-black text-[#0E8A8A] mb-2">📋 导师快速统分栏（供老师解读使用：很像我=2，有一点=1，不太像=0）</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>视觉 V</strong> (1,5,9)：____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>听觉 A</strong> (2,6,10)：____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>读写 R</strong> (3,7,11)：____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>动觉 K</strong> (4,8,12)：____</div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="bg-white p-1.5 rounded border border-gray-200">语言 (13,21)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">逻辑 (14,22)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">空间 (15,23)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">动觉 (16,24)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">音乐 (17,25)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">人际 (18,26)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">内省 (19,27)：____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">自然 (20,28)：____</div>
+                    </div>
+                `,
+
+                toastNeedName: '🧒 请先填写你的名字哦！',
+                toastNeedGrade: '🎒 请先选择你的就读年级哦！',
+                toastNeedPhone: '📞 请先填写家长联络号码哦（例如：012-3456789）！',
+                toastUnanswered: (id) => `✨ 还有题目没选完哦！请先完成第 ${id} 题`,
+                toastDemo: '👩‍🏫 已触发导师演示模式：自动填入示例并生成诊断报告！',
+                toastReset: '🔄 已重设所有内容与姓名资料，可以开始新一位学生的评估！',
+                toastPdfBusy: '正在精准排版生成 PDF...',
+                toastPdfDone: 'PDF 已成功下载！',
+                toastPdfOk: (fn) => `✅ 已成功下载 ${fn}`,
+                toastPdfErr: '⚠️ PDF 生成遇到异常，请重试或改用高清 PNG 导出。',
+                toastPngBusy: '正在生成信笺高清长图...',
+                toastPngDone: '高清 PNG 已保存！',
+                toastPngOk: (fn) => `✅ 已保存高清报告图：${fn}`,
+                toastPngErr: '⚠️ 高清图片生成失败，请重试。',
+                toastDriveManual: '☁️ 已重新发送至 Google Drive 归档！',
+                toastLangSwitched: '🌐 已切换为中文版',
+                demoName: '林子轩',
+                demoGradeIndex: 3, // Standard 3
+                pdfReportFile: (date, name) => `${date}_${name}_TEAM小学生学习力诊断报告.pdf`,
+                pngReportFile: (date, name) => `${date}_${name}_TEAM学习力报告.png`,
+                drivePngFile: (date, name, grade) => `${date}_${name}_${grade}_TEAM学习力报告.png`,
+                pdfPaperFile: 'TEAM_小学生学习偏好自测问卷_可打印双页版.pdf'
+            },
+            en: {
+                docTitle: 'TEAM Primary Learning Preference & Talent Profile',
+                headerSubtitle: 'Primary Learning Preference & Talent Profile',
+                btnInteractive: '💻 Interactive Quiz',
+                btnGuide: '📖 5-Min Intro Guide',
+                btnPaper: '📄 Paper Version (PDF)',
+                btnTopReset: '🔄 Reset All',
+                lblName: '🧒 Student Name',
+                phName: 'e.g. Adam Lim / Tan Wei Ming',
+                lblGrade: '🎒 Grade / Year',
+                gradePlaceholder: '-- Select Grade --',
+                grades: [
+                    'Standard 1 (Year 1)', 'Standard 2 (Year 2)', 'Standard 3 (Year 3)',
+                    'Standard 4 (Year 4)', 'Standard 5 (Year 5)', 'Standard 6 (Year 6)',
+                    'Other'
+                ],
+                lblPhone: '📞 Parent Contact No.',
+                phPhone: 'e.g. 012-3456789',
+                lblDate: '📅 Assessment Date',
+
+                guideBadge: '30-Min Session · First 5-Min Warm-Up Guide',
+                guideTitle: 'Welcome to the "Learning Superpower Quest" 🚀',
+                guideDesc: 'Every child\'s brain has a favourite way to absorb information. When we match the right method, learning becomes joyful and effortless!',
+                guideCard1Title: '1. Not a Test — Zero Scores!',
+                guideCard1Text: 'There are no right or wrong answers and no exam marks! Just like some kids love Nasi Lemak and some love Chicken Rice, follow your <strong>first instinct</strong> for the most accurate profile.',
+                guideCard2Title: '2. Discover 4 Brain Channels (VARK)',
+                guideCard2List: [
+                    '👀 <strong>Visual (V)</strong>: Learns fastest with pictures, colours & charts',
+                    '👂 <strong>Auditory (A)</strong>: Remembers best by listening & speaking aloud',
+                    '📝 <strong>Read/Write (R)</strong>: Feels secure with notes, lists & reading',
+                    '🤸 <strong>Kinesthetic (K)</strong>: Shines through experiments & hands-on tasks'
+                ],
+                guideCard3Title: '3. Unlock 8 Shining Talent Badges',
+                guideCard3Text: 'Based on Harvard Prof. Howard Gardner\'s <strong>Multiple Intelligences</strong>, we map your child\'s natural strengths across Words, Logic, Visuals, Body, Music, People, Self, and Nature!',
+                btnGuideStart: '🚀 Ready! Start the 28-Question Quest',
+
+                progressLabel: 'Quest Progress (No right or wrong — follow your instinct!)',
+                progressCount: (done, total) => `Completed ${done} / ${total}`,
+                part1Title: 'Stage 1: How I Learn Best (Questions 1 – 12)',
+                part1Subtitle: 'Think about school, tuition, or revising at home — which feeling sounds most like you?',
+                part2Title: 'Stage 2: My Shining Talent Radar (Questions 13 – 28)',
+                part2Subtitle: 'Look at these fun everyday activities and tap the face that matches you best!',
+                opt2: '🌟 Very Like Me',
+                opt1: '😊 A Little',
+                opt0: '☁️ Not Like Me',
+                btnSubmit: '🎉 Finish! Unlock My Learning Superpower Report',
+                submitHint: 'We will map your child\'s core learning channel & 8 intelligences into a downloadable 2-page A4 profile.',
+
+                defaultAssessor: 'TEAM Learning Facilitator',
+                reportToolbarTitle: 'Your 2-Page Learning Profile is Ready! Customise facilitator name if needed:',
+                lblAssessor: '👨‍🏫 Facilitator:',
+                btnReportPdf: 'Download 2-Page Report (A4 PDF)',
+                btnReportPng: 'Save Framed High-Res Image (PNG)',
+                btnSyncDrive: 'Re-sync to Google Drive',
+                btnBottomReset: '🔄 Retake / Reset',
+                driveWaiting: 'Waiting to auto-archive PNG report to teacher\'s Google Drive...',
+                driveUploading: 'Auto-archiving high-res PNG report to teacher\'s Google Drive...',
+                driveSuccess: (fn, phone) => `Auto-saved to teacher's Google Drive (File: ${fn} | Parent: ${phone})`,
+                driveFail: 'Cloud auto-sync interrupted by network. You can still download PDF/PNG above or retry sync.',
+
+                rptHeaderTitle: 'Primary Learning Preference & Talent Profile',
+                rptHeaderTheory: 'Framework: Fleming VARK Learning Styles × Howard Gardner Multiple Intelligences',
+                rptPhonePrefix: '📞 Parent Contact: ',
+                rptIdPrefix: 'Report ID: ',
+                rptSec1Title: '1. Core Brain Learning Channel (How Does Your Child Learn Fastest?)',
+                rptSec2Title: '2. Tailored Strategies for Malaysia Primary Core Subjects',
+                rptP1FooterRight: 'Page 1 of 2 · Learning Channel & Core Subject Strategies',
+                rptP2ContTitle: 'TEAM Primary Learning Preference & Talent Profile (Cont.)',
+                rptSec3Title: '3. Full 8 Multiple Intelligences Spectrum (Qualitative Profile — Not Exam Marks)',
+                rptSec3Legend: '🏆 Core Shining Talent · ✨ Strong Potential · 🌱 Growing Area',
+                rptSec4Title: '4. Your Child\'s Top 2 Shining Talent Badges',
+                rptSec5Title: '5. Daily Guidance for Parents & Tutors (Do\'s & Don\'ts)',
+                rptDisclaimer: 'Generated from the student\'s response patterns to help parents and educators build personalised learning support.',
+                rptOrgUnit: 'Assessed & Guided by: Teenagers Affirmation Movement (TEAM)',
+                rptLblFacilitator: 'Facilitator',
+                rptLblSignDate: 'Date Issued',
+                rptP2FooterRight: 'Page 2 of 2 · Multiple Intelligences & Action Guide',
+                pngUnifiedSub: 'Primary Learning Styles & Multiple Intelligences Diagnostic Profile',
+
+                varkCertDual: '⚡ Dual-Channel Learning Superpower',
+                varkCertSingle: '⚡ Primary Learning Superpower',
+                varkTierDual: '🌟 Dual Primary',
+                varkTierPrimary: '🌟 Primary Channel',
+                varkTierSecondary: '✨ Supporting Channel',
+                varkTierRegular: 'Regular Channel',
+                varkDualExtra: (title) => `Your child also shines strongly in <strong>[${title}]</strong> — combining both channels unlocks peak learning speed!`,
+                varkSingleExtra: (title) => `In addition, <strong>[${title}]</strong> serves as a great supporting channel to keep revision engaging.`,
+                miTierCore: '🏆 Core Shining Talent',
+                miTierStrong: '✨ Strong Potential',
+                miTierGrow: '🌱 Growing Area',
+                miBadgeLabel: (n) => `Talent Badge #${n}`,
+                miNurtureLabel: '🌱 How to Nurture: ',
+                dosTitle: '✅ Do\'s · Teach With Their Strengths',
+                dontsTitle: '❌ Don\'ts · Common Pitfalls to Avoid',
+
+                paperToolbarDesc: '📄 Printable Blank Worksheet Preview (2-Page A4 Layout — Ready for Double-Sided Printing)',
+                btnPaperPdf: 'Download Blank Worksheet (A4 PDF)',
+                paperHeaderTitle: 'Primary Learning Preference & Talent Worksheet',
+                paperHeaderSub: 'Learning Styles (VARK) & Multiple Intelligences Self-Check',
+                paperStudentInfoHtml: `
+                    <div>Student Name: _________________________</div>
+                    <div>Grade / Year: Standard ______ (Class: ______)</div>
+                    <div>Parent Contact: ___________________ <span class="text-[10px] font-normal text-gray-500">(e.g. 012-3456789)</span></div>
+                    <div>Date: ______ / ______ / 20____</div>
+                `,
+                paperInstructionHtml: '<strong>💡 Instructions:</strong> This is NOT a test and there are no right or wrong answers! Follow your first instinct and tick (✓) the box that feels most like you.',
+                paperPart1Title: 'Part 1: How I Learn Best (Questions 1 – 12)',
+                paperPart2Title: 'Part 2: My Shining Talent Radar (Questions 13 – 28)',
+                thNo: 'No.',
+                thP1Item: 'My everyday study habits & feelings',
+                thP2Item: 'Things I enjoy doing or feel good at',
+                paperP1PageNum: 'Page 1 of 2',
+                paperP2PageNum: 'Page 2 of 2',
+                paperScoringHtml: `
+                    <div class="font-black text-[#0E8A8A] mb-2">📋 Facilitator Quick Tally Box (Very Like Me = 2, A Little = 1, Not Like Me = 0)</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>Visual V</strong> (1,5,9): ____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>Auditory A</strong> (2,6,10): ____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>Read/Write R</strong> (3,7,11): ____</div>
+                        <div class="bg-white p-2 rounded border border-gray-200"><strong>Kinesthetic K</strong> (4,8,12): ____</div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Word (13,21): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Logic (14,22): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Spatial (15,23): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Body (16,24): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Music (17,25): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">People (18,26): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Self (19,27): ____</div>
+                        <div class="bg-white p-1.5 rounded border border-gray-200">Nature (20,28): ____</div>
+                    </div>
+                `,
+
+                toastNeedName: '🧒 Please enter the student\'s name first!',
+                toastNeedGrade: '🎒 Please select the student\'s grade first!',
+                toastNeedPhone: '📞 Please enter the parent\'s contact number (e.g. 012-3456789)!',
+                toastUnanswered: (id) => `✨ Almost there! Please answer Question ${id} first.`,
+                toastDemo: '👩‍🏫 Facilitator Demo Mode activated: sample answers filled & report generated!',
+                toastReset: '🔄 All fields and answers have been cleared for the next student!',
+                toastPdfBusy: 'Formatting & generating A4 PDF...',
+                toastPdfDone: 'PDF Downloaded!',
+                toastPdfOk: (fn) => `✅ Downloaded ${fn}`,
+                toastPdfErr: '⚠️ Could not generate PDF. Please try again or use High-Res PNG.',
+                toastPngBusy: 'Generating framed High-Res PNG...',
+                toastPngDone: 'High-Res PNG Saved!',
+                toastPngOk: (fn) => `✅ Saved report image: ${fn}`,
+                toastPngErr: '⚠️ Could not generate PNG. Please try again.',
+                toastDriveManual: '☁️ Re-sent report to Google Drive archive!',
+                toastLangSwitched: '🌐 Switched to English version',
+                demoName: 'Adam Lim',
+                demoGradeIndex: 3, // Standard 3
+                pdfReportFile: (date, name) => `${date}_${name}_TEAM_Primary_Learning_Profile.pdf`,
+                pngReportFile: (date, name) => `${date}_${name}_TEAM_Learning_Report.png`,
+                drivePngFile: (date, name, grade) => `${date}_${name}_${grade}_TEAM_Learning_Report.png`,
+                pdfPaperFile: 'TEAM_Primary_Learning_Profile_Printable_Worksheet.pdf'
+            }
+        };
+
+        // ==================== 3. 双语题库（贴合马来西亚小学生日常学习场景） ====================
+        const questionsData = [
+            // Part 1: VARK (1-12)
+            {
+                id: 1, part: 1, category: 'V', icon: '🎨',
+                zh: '老师在白板画图、用彩色笔圈出重点，或者放影片给我看，我一下子就懂了。',
+                en: 'When my teacher draws on the whiteboard, uses colour pens, or shows a video, I understand right away.'
+            },
+            {
+                id: 2, part: 1, category: 'A', icon: '🎧',
+                zh: '比起自己默默看课本，我更喜欢听老师讲故事、讲解，听完我就记得很清楚。',
+                en: 'Instead of reading silently from a textbook, I prefer listening to my teacher explain or tell stories.'
+            },
+            {
+                id: 3, part: 1, category: 'R', icon: '📝',
+                zh: '背听写、Ejaan 或生字时，我要亲手多写几遍，或者看笔记才能牢牢记住。',
+                en: 'When studying for Spelling / Ejaan / Dictation, I remember words best by writing them down or reading my notes.'
+            },
+            {
+                id: 4, part: 1, category: 'K', icon: '🧪',
+                zh: '上科学（Sains）做实验、玩课堂抢答游戏，或者动手做手工时，我最专心！',
+                en: 'I focus best during Science (Sains) experiments, hands-on crafts, or active classroom quiz games!'
+            },
+            {
+                id: 5, part: 1, category: 'V', icon: '🗺️',
+                zh: '我看书或复习时，特别喜欢看有插图、流程图或颜色分类的笔记。',
+                en: 'When I read or revise, I love books and notes with pictures, diagrams, or colour highlights.'
+            },
+            {
+                id: 6, part: 1, category: 'A', icon: '🗣️',
+                zh: '背乘法表（Sifir）或课文时，我喜欢大声念出来，或者编成顺口溜来背。',
+                en: 'When memorising Times Tables (Sifir) or passages, I like saying them out loud or turning them into rhymes.'
+            },
+            {
+                id: 7, part: 1, category: 'R', icon: '📖',
+                zh: '我喜欢安静地阅读故事书，或者把老师交代的功课一条一条写进记事本。',
+                en: 'I enjoy reading storybooks quietly and writing down my homework neatly as a checklist.'
+            },
+            {
+                id: 8, part: 1, category: 'K', icon: '🤸',
+                zh: '如果一直坐着不动听课超过 15 分钟，我就会觉得很闷，想动动手脚或起身走走。',
+                en: 'If I sit still and just listen for more than 15 minutes, I feel restless and want to move around.'
+            },
+            {
+                id: 9, part: 1, category: 'V', icon: '🖼️',
+                zh: '考试想不起答案时，我脑海里常常会浮现那页课本的画面或图片位置。',
+                en: 'During an exam, I can often picture the exact textbook page or diagram in my mind to find the answer.'
+            },
+            {
+                id: 10, part: 1, category: 'A', icon: '💬',
+                zh: '遇到不会做的题目，如果同学或老师口头讲给我听，我很快就会明白。',
+                en: 'When I am stuck on a question, I understand much faster if a teacher or friend explains it aloud to me.'
+            },
+            {
+                id: 11, part: 1, category: 'R', icon: '✍️',
+                zh: '做数学或练习题时，我喜欢一步一步把步骤和文字整整齐齐地写出来。',
+                en: 'When solving Maths or worksheets, I like writing every step and sentence neatly in order.'
+            },
+            {
+                id: 12, part: 1, category: 'K', icon: '🧩',
+                zh: '学新东西（像拼乐高、折纸或新游戏）时，我不爱看说明书，喜欢直接动手试！',
+                en: 'When trying something new (like LEGO, origami, or a new game), I prefer jumping right in rather than reading instructions!'
+            },
+
+            // Part 2: 八大多元智能 (13-28)
+            {
+                id: 13, part: 2, category: 'linguistic', icon: '📚',
+                zh: '我喜欢看漫画、故事书，也很享受把好玩的事情说给家人和朋友听。',
+                en: 'I love reading comics or storybooks, and I enjoy telling fun stories to my family and friends.'
+            },
+            {
+                id: 14, part: 2, category: 'logical', icon: '🔢',
+                zh: '我喜欢算数学、找数字规律，或者玩数独、象棋和动脑筋的解谜游戏。',
+                en: 'I enjoy solving Maths problems, spotting number patterns, or playing chess, Sudoku, and brain puzzles.'
+            },
+            {
+                id: 15, part: 2, category: 'spatial', icon: '🖌️',
+                zh: '我喜欢画画、涂色、拼拼图，或者在脑海里想象立体图形和路线。',
+                en: 'I love drawing, colouring, doing jigsaw puzzles, or imagining 3D shapes and maps in my head.'
+            },
+            {
+                id: 16, part: 2, category: 'bodily', icon: '⚽',
+                zh: '我喜欢打羽球、跑步、跳舞，或者用双手制作手工、模型和粘土。',
+                en: 'I love sports like badminton, running, or dancing, and I enjoy making crafts, clay art, or models.'
+            },
+            {
+                id: 17, part: 2, category: 'musical', icon: '🎵',
+                zh: '我听过的歌曲旋律很快就能哼出来，平时也喜欢跟着节奏拍手或打拍子。',
+                en: 'I can hum a song tune quickly after hearing it, and I enjoy clapping or tapping along to a beat.'
+            },
+            {
+                id: 18, part: 2, category: 'interpersonal', icon: '🤝',
+                zh: '我喜欢和同学分组合作完成任务，也很容易察觉好朋友开心或难过。',
+                en: 'I love working in groups with classmates, and I can easily tell when my friends are happy or upset.'
+            },
+            {
+                id: 19, part: 2, category: 'intrapersonal', icon: '🧘',
+                zh: '我喜欢有自己安静独处的时间，常常会在心里想事情、写日记或定小目标。',
+                en: 'I enjoy quiet time by myself to think, keep a journal, or set little personal goals.'
+            },
+            {
+                id: 20, part: 2, category: 'naturalistic', icon: '🌿',
+                zh: '我特别喜欢小动物、观察花草昆虫，对天气、恐龙或大自然奥秘很好奇。',
+                en: 'I love animals, plants, and insects, and I am curious about weather, dinosaurs, and nature.'
+            },
+            {
+                id: 21, part: 2, category: 'linguistic', icon: '🖋️',
+                zh: '学华文、国文（BM）或英文的新词汇时，我常觉得有趣，能用它们造句。',
+                en: 'I find learning new words in English, BM, or Chinese interesting, and I like using them to make sentences.'
+            },
+            {
+                id: 22, part: 2, category: 'logical', icon: '🔍',
+                zh: '遇到问题时，我常常爱问“为什么会这样？”，喜欢追根究底找出原因。',
+                en: 'When something happens, I often ask "Why does it work like this?" and love finding the reason.'
+            },
+            {
+                id: 23, part: 2, category: 'spatial', icon: '🧭',
+                zh: '去过一两次的商场或地方，我很容易记住路线、招牌和建筑物的样子。',
+                en: 'After visiting a mall or place once or twice, I easily remember the directions, signs, and layout.'
+            },
+            {
+                id: 24, part: 2, category: 'bodily', icon: '🎭',
+                zh: '我很擅长模仿别人说话的表情和动作，课堂演戏（Role Play）我觉得很好玩。',
+                en: 'I am good at copying expressions and actions, and I find classroom role-play super fun!'
+            },
+            {
+                id: 25, part: 2, category: 'musical', icon: '🎶',
+                zh: '做功课或背书时，如果把内容变成节奏感强的口诀，我会觉得特别顺口。',
+                en: 'Turning facts or study notes into a catchy chant or rhythm makes revising feel much easier for me.'
+            },
+            {
+                id: 26, part: 2, category: 'interpersonal', icon: '🌟',
+                zh: '在学校或补习班里，我很容易交到新朋友，也乐意帮忙照顾或教其他同学。',
+                en: 'I make new friends easily at school or tuition, and I am happy to help or teach my classmates.'
+            },
+            {
+                id: 27, part: 2, category: 'intrapersonal', icon: '🎯',
+                zh: '考完试或做错题后，我心里很清楚自己哪里粗心，下次会暗暗想要做得更好。',
+                en: 'After a test or mistake, I usually know where I went wrong and quietly push myself to do better next time.'
+            },
+            {
+                id: 28, part: 2, category: 'naturalistic', icon: '🔬',
+                zh: '我很喜欢帮东西分类整理（例如卡片、文具、石头），也喜欢户外探索活动。',
+                en: 'I enjoy sorting and grouping collections (like cards, stationery, or leaves) and love outdoor exploration.'
+            }
+        ];
+
+        // ==================== 4. 双语 VARK 四大通道深度档案 ====================
+        const varkProfiles = {
+            zh: {
+                V: {
+                    title: '视觉小画家型 (Visual)',
+                    badge: '👀 视觉图像通道',
+                    tagline: '“眼睛是最棒的照相机，看见图画、颜色和结构，大脑就瞬间点亮！”',
+                    summary: '孩子习惯通过视觉画面、色彩标记、思维导图和空间位置来吸收与储存知识。纯文字的大段抄写容易让他感到枯燥，但一旦把知识画成图或分好颜色，他的记忆速度会非常惊人。',
+                    subjects: [
+                        { name: '✍️ 背听写 / Ejaan', tip: '把难字拆成部件，用不同颜色的 Highlighter 标出容易写错的偏旁或英文音节（如 beau-ti-ful），配合简单小插图记字形。' },
+                        { name: '🔢 数学 Sifir 与科学', tip: '解数学应用题前先画“线段图 / 模型图（Bar Model）”；科学流程（如植物光合作用）务必画成彩色步骤箭头图。' },
+                        { name: '📖 三语作文与阅读', tip: '写作文前先用“四格漫画”或“思维导图”画出开头、经过、高潮与结尾，再把脑中画面翻译成句子。' }
+                    ],
+                    dos: [
+                        '准备 3 种颜色荧光笔（黄=重点、蓝=公式、粉=易错字），帮孩子建立视觉记忆锚点。',
+                        '温习前先带孩子浏览课本标题、插图和表格，建立整体画面感再细读。',
+                        '在书桌前贴上精简的彩色乘法表或语法卡片，利用日常余光加深印象。'
+                    ],
+                    donts: [
+                        '避免让孩子面对密密麻麻、全黑白无重点的大段文字笔记发呆。',
+                        '避免书桌堆满杂乱玩具或反光物，杂乱的视觉环境极易分散视觉型孩子的注意力。',
+                        '避免只靠口头长篇大论说教，讲完规则最好写成简洁清单贴出来。'
+                    ]
+                },
+                A: {
+                    title: '听觉小广播型 (Auditory)',
+                    badge: '👂 听觉语言通道',
+                    tagline: '“耳朵是超级接收器，听进去、念出来、讲给别人听，知识就牢牢锁住！”',
+                    summary: '孩子对声音、语调、节奏和口头讨论非常敏感。比起独自闷头刷题，让他在安全环境中大声朗读、用自己的话复述重点，或与家长/老师一问一答，学习效率会成倍提升。',
+                    subjects: [
+                        { name: '✍️ 背听写 / Ejaan', tip: '鼓励孩子边写边“拼读出声”（如用拼音、Phonics 或分音节大声念出来），家长可录音让孩子在车上听。' },
+                        { name: '🔢 数学 Sifir 与科学', tip: '把乘法表与科学关键词编成有节奏的顺口溜；做完一道应用题，请孩子当“小老师”口头讲一遍解题思路给您听。' },
+                        { name: '📖 三语作文与阅读', tip: '动笔写作文前，先让孩子把故事完整“说”一遍（可用手机语音转文字辅助整理思路），说顺了再落笔写。' }
+                    ],
+                    dos: [
+                        '每天花 5 分钟扮演“学生”，让孩子口头复述今天在学校或补习班学到的 1 个新知识。',
+                        '温习语文课文、马来文或英文时，允许孩子出声朗读，激活听觉记忆。',
+                        '使用一问一答的口头快问快答（Oral Quiz）代替枯燥的默写抽查。'
+                    ],
+                    donts: [
+                        '避免强迫孩子“绝对闭嘴静音”复习，完全不出声会切断他最强的吸收管道。',
+                        '避免在电视声、手机短视频外放等嘈杂人声环境下做功课（极易被声音拉走专注力）。',
+                        '避免在孩子思考时不断用严厉高音催促，刺耳的语气会让他瞬间大脑空白。'
+                    ]
+                },
+                R: {
+                    title: '读写小博士型 (Read / Write)',
+                    badge: '📝 读写文字通道',
+                    tagline: '“文字和笔记是秘密武器，亲手读懂、整理写下来，心里就最踏实！”',
+                    summary: '孩子善于处理文字信息，喜欢条理清晰、有步骤、有清单的学习方式。通过阅读、列要点、整理专属错题本和书面练习，他能非常稳健地把零散知识点转化为考试得分能力。',
+                    subjects: [
+                        { name: '✍️ 背听写 / Ejaan', tip: '善用“折叠自测纸”：左边写中文/词义，右边盖住默写生字，写错的词单独抄进“本周通关生字表”反复勾选。' },
+                        { name: '🔢 数学 Sifir 与科学', tip: '建立专属“错题本”，不只抄正确算式，更让孩子用一句话写下“我刚才粗心在哪里 / 关键公式是什么”。' },
+                        { name: '📖 三语作文与阅读', tip: '准备一本“好词好句百宝箱”，按主题（开心、紧张、风景）分类摘抄，写作文前先列 1-2-3 提纲再展开。' }
+                    ],
+                    dos: [
+                        '每天功课开始前，让孩子自己写一张 3 项小清单，完成一项打一个勾，成就感爆棚。',
+                        '鼓励孩子用自己的话总结每课 3 条核心笔记，而不是盲目照抄整页课本。',
+                        '多给孩子书面思考的时间（先写下来再发言），尊重他沉稳有条理的节奏。'
+                    ],
+                    donts: [
+                        '避免只给模糊的口头指令（如“快去复习”），要明确写出具体页码和题量。',
+                        '避免把抄写变成惩罚（如“错一个罚抄 50 遍”），这会破坏他对书写的热爱。',
+                        '避免催促他在没看清题目要求时就仓促口头抢答，给他几秒钟读题时间。'
+                    ]
+                },
+                K: {
+                    title: '动觉小探险型 (Kinesthetic)',
+                    badge: '🤸 动觉体验通道',
+                    tagline: '“双手和身体带着大脑一起飞，边动手、边体验、边闯关，越学越起劲！”',
+                    summary: '孩子天生充满行动力，需要通过动手操作、真实生活联系和身体参与来激活大脑。他“坐不住”往往不是调皮，而是长时间静止听讲让大脑进入休眠模式，一旦任务能动手互动，他往往反应飞快。',
+                    subjects: [
+                        { name: '✍️ 背听写 / Ejaan', tip: '把生字写成“翻翻字卡”玩配对游戏，或允许孩子站在白板前写大字、在空中用手比划笔画，动起来记得更快！' },
+                        { name: '🔢 数学 Sifir 与科学', tip: '用积木、硬币或生活买东西场景理解分数与金钱计算；科学原理尽量在家做小实验或找身边真实物品观察。' },
+                        { name: '📖 三语作文与阅读', tip: '写作文前先和孩子演一下故事里的动作或表情（Role Play），结合他亲身去过、玩过的真实经历下笔最生动。' }
+                    ],
+                    dos: [
+                        '严格采用“15 分钟短冲刺 + 3 分钟起身活动”节奏（番茄钟法），比硬坐 1 小时高效得多。',
+                        '把功课游戏化：设置计时小闯关、让孩子用翻卡/贴贴纸的方式打卡完成。',
+                        '允许孩子在背书时适度走动、捏减压球或轻打拍子，把身体能量转化为专注力。'
+                    ],
+                    donts: [
+                        '避免把“坐得一动不动”当作认真的唯一标准，频繁斥责小动作会引发强烈逆反。',
+                        '避免一次性布置连续 1–2 小时不间断的纯抄写与静坐刷题任务。',
+                        '避免脱离生活空讲抽象概念，先给具体例子和实物体验，孩子瞬间就开窍。'
+                    ]
+                }
+            },
+            en: {
+                V: {
+                    title: 'Visual Painter (Visual)',
+                    badge: '👀 Visual Channel',
+                    tagline: '"Eyes are a superpower camera — once ideas turn into pictures, colours, and maps, the brain lights up!"',
+                    summary: 'Your child absorbs and stores information fastest through images, colour-coding, mind maps, and spatial layout. Plain monochrome copying feels draining, but once notes are visualised, recall speed becomes remarkable.',
+                    subjects: [
+                        { name: '✍️ Spelling / Ejaan', tip: 'Break tricky words into colour-coded syllables (e.g. beau-ti-ful) with highlighters, and add a tiny doodle next to new words to lock in the shape.' },
+                        { name: '🔢 Maths (Sifir) & Science', tip: 'Draw Bar Models before solving Maths word problems; turn Science (Sains) cycles like photosynthesis into colourful step-by-step arrow charts.' },
+                        { name: '📖 Essays & Reading', tip: 'Before writing an essay, sketch a quick 4-box comic strip or mind map for Opening, Body, Climax, and Ending, then turn those pictures into sentences.' }
+                    ],
+                    dos: [
+                        'Prepare 3 colour highlighters (e.g. Yellow = key facts, Blue = formulas, Pink = tricky spelling) to build visual memory anchors.',
+                        'Preview textbook headings, diagrams, and tables first so your child sees the "big picture" before reading details.',
+                        'Display a clean, colourful Times Table (Sifir) or grammar chart near the study desk for effortless daily reinforcement.'
+                    ],
+                    donts: [
+                        'Avoid handing over dense, all-black-and-white walls of text without clear headings or highlights.',
+                        'Avoid cluttered desks filled with toys or screens — visual clutter quickly steals a Visual learner\'s focus.',
+                        'Avoid long verbal lectures alone; follow up rules or steps with a simple written/visual checklist.'
+                    ]
+                },
+                A: {
+                    title: 'Auditory Broadcaster (Auditory)',
+                    badge: '👂 Auditory Channel',
+                    tagline: '"Ears are a super receiver — hearing it, saying it aloud, and teaching it back locks knowledge in!"',
+                    summary: 'Your child is highly tuned to sound, tone, rhythm, and verbal discussion. Rather than silent drilling alone, reading aloud, explaining answers in their own words, and interactive Q&A multiply learning efficiency.',
+                    subjects: [
+                        { name: '✍️ Spelling / Ejaan', tip: 'Encourage spelling out loud by syllables or phonics while writing; record tricky words as short voice notes to listen to during car rides.' },
+                        { name: '🔢 Maths (Sifir) & Science', tip: 'Turn Times Tables and Science keywords into rhythmic chants; after solving a problem, ask your child to be the "Little Teacher" and explain the steps to you.' },
+                        { name: '📖 Essays & Reading', tip: 'Before picking up a pen, let your child talk through the whole story aloud first (or use voice-to-text brainstorming) so ideas flow naturally.' }
+                    ],
+                    dos: [
+                        'Spend 5 minutes daily acting as the "student" while your child verbally recaps 1 new thing learned in school or tuition.',
+                        'Allow reading aloud when revising English, BM, or Chinese passages to activate auditory memory.',
+                        'Use lively rapid-fire Oral Quizzes instead of silent written pop quizzes for quick revision checks.'
+                    ],
+                    donts: [
+                        'Avoid forcing complete silence during revision — muting their voice cuts off their strongest learning channel.',
+                        'Avoid studying with TV or phone videos playing nearby, as background voices instantly pull their ears away.',
+                        'Avoid harsh, loud scolding while they are thinking — sharp vocal tones can cause an Auditory learner to freeze.'
+                    ]
+                },
+                R: {
+                    title: 'Read/Write Scholar (Read / Write)',
+                    badge: '📝 Read / Write Channel',
+                    tagline: '"Words and structured notes are my secret weapon — reading clearly and writing it down makes me feel confident!"',
+                    summary: 'Your child thrives on organised text, clear step-by-step lists, and written reflection. Reading carefully, summarising key points, and keeping a neat Mistake Log steadily turn concepts into exam mastery.',
+                    subjects: [
+                        { name: '✍️ Spelling / Ejaan', tip: 'Use a folded self-test sheet: write meanings on the left, cover and spell on the right, and track missed words in a neat "Weekly Mastery List".' },
+                        { name: '🔢 Maths (Sifir) & Science', tip: 'Keep a dedicated "Mistake Log": beyond the correct steps, have your child write one short sentence explaining "Why I missed this / Key rule to remember".' },
+                        { name: '📖 Essays & Reading', tip: 'Build a categorised "Good Phrases Notebook" (happy, nervous, scenery), and jot down a 1-2-3 bullet outline before drafting essays.' }
+                    ],
+                    dos: [
+                        'Start homework time by letting your child write a 3-item checklist and tick off each finished task for huge satisfaction.',
+                        'Encourage summarising each lesson into 3 bullet points in their own words instead of blindly copying full textbook pages.',
+                        'Give a few quiet seconds to read questions or jot notes before expecting verbal answers.'
+                    ],
+                    donts: [
+                        'Avoid vague verbal instructions like "go revise" — write down exact page numbers and question counts.',
+                        'Avoid turning writing into punishment (e.g. "copy 50 times for 1 mistake"), which harms their natural love for writing.',
+                        'Avoid rushing them to shout out answers before they have finished reading the full question.'
+                    ]
+                },
+                K: {
+                    title: 'Kinesthetic Explorer (Kinesthetic)',
+                    badge: '🤸 Kinesthetic Channel',
+                    tagline: '"Hands and movement power up the brain — building, experimenting, and active challenges make learning click!"',
+                    summary: 'Your child is naturally action-driven and learns deepest through hands-on practice and real-life examples. "Fidgeting" is rarely misbehaviour — sitting still too long puts their brain to sleep, while interactive tasks ignite fast thinking.',
+                    subjects: [
+                        { name: '✍️ Spelling / Ejaan', tip: 'Turn new words into flip-card matching games, let them write big words standing at a whiteboard, or trace tricky strokes in the air!' },
+                        { name: '🔢 Maths (Sifir) & Science', tip: 'Use LEGO, coins, or grocery-shopping role-play to make fractions and money real; connect Science topics to simple home experiments.' },
+                        { name: '📖 Essays & Reading', tip: 'Act out key actions or facial expressions (Role Play) before writing, and tie essay plots to real trips or experiences they lived through.' }
+                    ],
+                    dos: [
+                        'Use "15-minute focus sprints + 3-minute movement breaks" — far more effective than forcing 1 straight hour of sitting.',
+                        'Gamify homework with beat-the-clock challenges, card flips, or sticker milestone boards.',
+                        'Allow light movement while memorising (pacing softly, squeezing a stress ball, or tapping a rhythm) to channel energy into focus.'
+                    ],
+                    donts: [
+                        'Avoid treating "sitting completely still" as the only sign of focus — constant scolding over small movements sparks resistance.',
+                        'Avoid assigning 1–2 unbroken hours of pure silent copying or worksheet drilling.',
+                        'Avoid teaching abstract theory with zero real-world examples — show a concrete object or story first!'
+                    ]
+                }
+            }
+        };
+
+        // ==================== 5. 双语八大多元智能资料库 ====================
+        const miProfiles = {
+            zh: {
+                linguistic: { shortName: '语言文字智能', icon: '💬', desc: '对词汇、故事和表达有敏锐直觉，善于通过阅读、讲述与书写把想法清晰传达出来。', nurtureTip: '鼓励孩子每天分享 1 件校园趣事，尝试写短评、故事接龙或参加华/国/英讲故事活动。' },
+                logical: { shortName: '逻辑数学智能', icon: '🧮', desc: '擅长发现规律、推理因果与数字运算，喜欢先搞懂“为什么”再把知识有条理地吸收。', nurtureTip: '教新知识时先讲清原理与步骤规律，平时可多玩数独、桌游、编程启蒙或生活算账游戏。' },
+                spatial: { shortName: '视觉空间智能', icon: '🎨', desc: '脑中自带立体画布，对色彩、图形、路线与构图敏感，能把抽象文字瞬间变成画面。', nurtureTip: '善用思维导图（Mind Map）、图形笔记与乐高模型，把数学几何和作文构思全部“画出来”。' },
+                bodily: { shortName: '身体动觉智能', icon: '🏃', desc: '肢体协调与动手能力强，在实践操作、角色扮演和运动体验中大脑最为活跃高效。', nurtureTip: '在学习中多加入动手教具、科学实验和情景演绎，每天保证充足运动量反而更助于静心学习。' },
+                musical: { shortName: '音乐节奏智能', icon: '🎵', desc: '对旋律、语调和节拍有天然感知力，容易记住带有韵律感和节奏起伏的知识内容。', nurtureTip: '将乘法表、英文不规则动词、马来文 Imbuhan 编成押韵口诀或轻快节拍，记忆事半功倍。' },
+                interpersonal: { shortName: '人际交往智能', icon: '🤝', desc: '懂得察言观色、乐于沟通与团队协作，在同伴讨论和互助学习中能迸发极高热情。', nurtureTip: '非常适合补习小班互动和“小老师教同学”模式；在家可通过亲子角色互换一起讨论功课。' },
+                intrapersonal: { shortName: '自我内省智能', icon: '🧘', desc: '内心世界细腻独立，懂得觉察自身情绪与强弱项，具备良好的自主思考与复盘潜质。', nurtureTip: '尊重孩子独立思考空间，引导他制定每周小目标并写“成长反思一句话”，激发内在自驱力。' },
+                naturalistic: { shortName: '自然观察智能', icon: '🌿', desc: '对大自然、生物细节及事物分类观察入微，擅长发现细微差异并进行系统归纳整理。', nurtureTip: '特别适合在科学（Sains）观察和知识分类（如把生字按部首/主题归类）中发挥长处。' }
+            },
+            en: {
+                linguistic: { shortName: 'Word Smart (Linguistic)', icon: '💬', desc: 'Naturally attuned to words, stories, and expression; skilled at sharing ideas clearly through speaking, reading, or writing.', nurtureTip: 'Encourage sharing 1 fun school story daily, playing story-chain games, or joining storytelling activities.' },
+                logical: { shortName: 'Logic Smart (Logical-Math)', icon: '🧮', desc: 'Great at spotting patterns, cause-and-effect, and numbers; learns best when understanding "why" before memorising.', nurtureTip: 'Explain the reasoning behind rules first; nurture with Sudoku, strategy board games, coding toys, or real-life budgeting.' },
+                spatial: { shortName: 'Picture Smart (Visual-Spatial)', icon: '🎨', desc: 'Carries a vivid mental canvas; sensitive to colours, shapes, maps, and layouts, turning abstract text into clear pictures.', nurtureTip: 'Use Mind Maps, visual notes, and LEGO models to "draw out" Maths geometry and essay outlines.' },
+                bodily: { shortName: 'Body Smart (Bodily-Kinesthetic)', icon: '🏃', desc: 'Strong physical coordination and hands-on agility; brain works at peak power during experiments, crafts, and role-play.', nurtureTip: 'Blend hands-on manipulatives, Science experiments, and acting into revision; regular sports actually boosts study focus!' },
+                musical: { shortName: 'Music Smart (Musical)', icon: '🎵', desc: 'Naturally sensitive to melodies, vocal tones, and rhythm; easily recalls facts wrapped in beats or catchy rhymes.', nurtureTip: 'Turn Times Tables (Sifir), English tenses, or BM Imbuhan into rhythmic chants or mini-songs for effortless recall.' },
+                interpersonal: { shortName: 'People Smart (Interpersonal)', icon: '🤝', desc: 'Empathetic, communicative, and energised by teamwork; thrives in group discussions and peer learning.', nurtureTip: 'Ideal for interactive small-group tuition and "teach-a-friend" revision; swap roles at home to discuss homework together.' },
+                intrapersonal: { shortName: 'Self Smart (Intrapersonal)', icon: '🧘', desc: 'Thoughtful and self-aware; understands own feelings and strengths well, with strong potential for independent reflection.', nurtureTip: 'Respect quiet thinking space; guide them to set weekly mini-goals and write one short reflection sentence after tests.' },
+                naturalistic: { shortName: 'Nature Smart (Naturalistic)', icon: '🌿', desc: 'Keen observer of nature, living things, and fine details; excels at sorting, classifying, and spotting patterns in the world.', nurtureTip: 'Channel this strength into Science (Sains) observation and grouping vocabulary or concepts into neat categories.' }
+            }
+        };
+
+        // ==================== 6. 状态管理与 Google Drive 自动归档配置 ====================
+        const DEFAULT_DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwys-f_t6l_O4ufxFvD7Y4ra9gkNY6u-5ez6-XLSrUJ8_LPxYlYJ9BSn_6LzUFyD4Jz/exec";
+
+        let currentLang = 'zh';
+        let currentMode = 'interactive';
+        let userAnswers = {};
+        let latestReportMeta = null;
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+
+        function t() {
+            return UI_TEXT[currentLang];
+        }
+
+        // 初始化应用
+        function initApp() {
+            document.getElementById('headerLogoSlot').innerHTML = getTeamLogoSVG();
+            document.getElementById('reportLogoSlot').innerHTML = getTeamLogoSVG();
+            document.getElementById('paperLogoSlot').innerHTML = getTeamLogoSVG();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('testDate').value = today;
+
+            applyLanguageUI(false);
+        }
+
+        // 中/英一键切换函数（保留全部已填资料与作答，报告页也可实时切换语言！）
+        function setLanguage(lang) {
+            if (lang === currentLang) return;
+            const prevDefaultAssessor = UI_TEXT[currentLang].defaultAssessor;
+            currentLang = lang;
+
+            // 若导师署名仍为旧语言默认名称，自动切换为新语言默认名称
+            const assessorInput = document.getElementById('assessorNameInput');
+            if (assessorInput && (assessorInput.value.trim() === '' || assessorInput.value.trim() === prevDefaultAssessor)) {
+                assessorInput.value = UI_TEXT[currentLang].defaultAssessor;
+            }
+
+            applyLanguageUI(true);
+            showToast(t().toastLangSwitched);
+        }
+
+        function applyLanguageUI(isSwitch) {
+            const L = t();
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+            document.title = L.docTitle;
+
+            // 切换按钮高亮
+            const btnZh = document.getElementById('btnLangZh');
+            const btnEn = document.getElementById('btnLangEn');
+            if (currentLang === 'zh') {
+                btnZh.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm';
+                btnEn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]';
+            } else {
+                btnEn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm';
+                btnZh.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]';
+            }
+
+            // 头部导航与基本信息栏
+            document.getElementById('headerSubtitle').innerText = L.headerSubtitle;
+            document.getElementById('btnModeInteractive').innerText = L.btnInteractive;
+            document.getElementById('btnModeGuide').innerText = L.btnGuide;
+            document.getElementById('btnModePaper').innerText = L.btnPaper;
+            document.getElementById('btnTopReset').innerText = L.btnTopReset;
+
+            document.getElementById('lblStudentName').innerText = L.lblName;
+            document.getElementById('studentName').placeholder = L.phName;
+            document.getElementById('lblStudentGrade').innerText = L.lblGrade;
+            document.getElementById('lblParentPhone').innerText = L.lblPhone;
+            document.getElementById('parentPhone').placeholder = L.phPhone;
+            document.getElementById('lblTestDate').innerText = L.lblDate;
+
+            // 保留当前所选年级索引并刷新下拉选项
+            const gradeSelect = document.getElementById('studentGrade');
+            const prevGradeIndex = gradeSelect.selectedIndex > 0 ? gradeSelect.selectedIndex : 0;
+            gradeSelect.innerHTML = `<option value="">${L.gradePlaceholder}</option>` +
+                L.grades.map(g => `<option value="${g}">${g}</option>`).join('');
+            gradeSelect.selectedIndex = prevGradeIndex;
+
+            // 5 分钟开场导览卡
+            document.getElementById('guideBadge').innerText = L.guideBadge;
+            document.getElementById('guideTitle').innerText = L.guideTitle;
+            document.getElementById('guideDesc').innerText = L.guideDesc;
+            document.getElementById('guideCard1Title').innerText = L.guideCard1Title;
+            document.getElementById('guideCard1Text').innerHTML = L.guideCard1Text;
+            document.getElementById('guideCard2Title').innerText = L.guideCard2Title;
+            document.getElementById('guideCard2List').innerHTML = L.guideCard2List.map(li => `<li>${li}</li>`).join('');
+            document.getElementById('guideCard3Title').innerText = L.guideCard3Title;
+            document.getElementById('guideCard3Text').innerHTML = L.guideCard3Text;
+            document.getElementById('btnGuideStart').innerText = L.btnGuideStart;
+
+            // 互动模式标题与提交区
+            document.getElementById('progressLabel').innerText = L.progressLabel;
+            document.getElementById('part1Title').innerText = L.part1Title;
+            document.getElementById('part1Subtitle').innerText = L.part1Subtitle;
+            document.getElementById('part2Title').innerText = L.part2Title;
+            document.getElementById('part2Subtitle').innerText = L.part2Subtitle;
+            document.getElementById('btnSubmitQuiz').innerText = L.btnSubmit;
+            document.getElementById('submitHint').innerText = L.submitHint;
+
+            // 报告操作栏与双页静态框架文案
+            document.getElementById('reportToolbarTitle').innerText = L.reportToolbarTitle;
+            document.getElementById('lblAssessorName').innerText = L.lblAssessor;
+            document.getElementById('txtBtnReportPdf').innerText = L.btnReportPdf;
+            document.getElementById('txtBtnReportPng').innerText = L.btnReportPng;
+            document.getElementById('txtBtnSyncDrive').innerText = L.btnSyncDrive;
+            document.getElementById('btnBottomReset').innerText = L.btnBottomReset;
+            if (!latestReportMeta) {
+                document.getElementById('driveSyncText').innerText = L.driveWaiting;
+            }
+
+            document.getElementById('rptHeaderTitle').innerText = L.rptHeaderTitle;
+            document.getElementById('rptHeaderTheory').innerText = L.rptHeaderTheory;
+            document.getElementById('rptSec1Title').innerText = L.rptSec1Title;
+            document.getElementById('rptSec2Title').innerText = L.rptSec2Title;
+            document.getElementById('rptP1FooterRight').innerText = L.rptP1FooterRight;
+            document.getElementById('rptP2ContTitle').innerText = L.rptP2ContTitle;
+            document.getElementById('rptSec3Title').innerText = L.rptSec3Title;
+            document.getElementById('rptSec3Legend').innerText = L.rptSec3Legend;
+            document.getElementById('rptSec4Title').innerText = L.rptSec4Title;
+            document.getElementById('rptSec5Title').innerText = L.rptSec5Title;
+            document.getElementById('rptDisclaimer').innerText = L.rptDisclaimer;
+            document.getElementById('rptOrgUnit').innerText = L.rptOrgUnit;
+            document.getElementById('rptLblFacilitator').innerText = L.rptLblFacilitator;
+            document.getElementById('rptLblSignDate').innerText = L.rptLblSignDate;
+            document.getElementById('rptP2FooterRight').innerText = L.rptP2FooterRight;
+
+            // 纸质版空白问卷文案
+            document.getElementById('paperToolbarDesc').innerText = L.paperToolbarDesc;
+            document.getElementById('txtBtnPaperPdf').innerText = L.btnPaperPdf;
+            document.getElementById('paperHeaderTitle').innerText = L.paperHeaderTitle;
+            document.getElementById('paperHeaderSub').innerText = L.paperHeaderSub;
+            document.getElementById('paperStudentInfoGrid').innerHTML = L.paperStudentInfoHtml;
+            document.getElementById('paperInstructionBox').innerHTML = L.paperInstructionHtml;
+            document.getElementById('paperPart1Title').innerText = L.paperPart1Title;
+            document.getElementById('paperPart2Title').innerText = L.paperPart2Title;
+            document.getElementById('thP1No').innerText = L.thNo;
+            document.getElementById('thP2No').innerText = L.thNo;
+            document.getElementById('thP1Item').innerText = L.thP1Item;
+            document.getElementById('thP2Item').innerText = L.thP2Item;
+            ['thP1Opt2', 'thP2Opt2'].forEach(id => document.getElementById(id).innerText = L.opt2);
+            ['thP1Opt1', 'thP2Opt1'].forEach(id => document.getElementById(id).innerText = L.opt1);
+            ['thP1Opt0', 'thP2Opt0'].forEach(id => document.getElementById(id).innerText = L.opt0);
+            document.getElementById('paperP1PageNum').innerText = L.paperP1PageNum;
+            document.getElementById('paperP2PageNum').innerText = L.paperP2PageNum;
+            document.getElementById('paperScoringBox').innerHTML = L.paperScoringHtml;
+
+            // 重新渲染 28 题卡片与纸质表格（并恢复已选状态）
+            renderInteractiveQuestions();
+            renderPaperTables();
+            updateProgressUI();
+
+            // 如果当前已在显示报告，切换语言时实时重绘报告（不重复上传 Google Drive）
+            if (isSwitch && !document.getElementById('reportSection').classList.contains('hidden')) {
+                generateReport(true);
+            }
+        }
+
+        // 渲染 28 道互动题目卡片（隐藏任何分数字样，同时恢复已选按钮态）
+        function renderInteractiveQuestions() {
+            const L = t();
+            const p1 = document.getElementById('part1Container');
+            const p2 = document.getElementById('part2Container');
+            p1.innerHTML = '';
+            p2.innerHTML = '';
+
+            questionsData.forEach(q => {
+                const chosen = userAnswers[q.id];
+                const card = document.createElement('div');
+                card.id = `q-card-${q.id}`;
+                card.className = `q-card bg-white/95 rounded-2xl p-4 sm:p-5 border-2 border-transparent shadow-sm ${chosen !== undefined ? 'answered' : ''}`;
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl ${q.part === 1 ? 'bg-[#E6F4F3] text-[#0E8A8A]' : 'bg-[#FBF0DF] text-[#C86419]'} font-black text-sm flex items-center justify-center shrink-0 mt-0.5">${q.id}</span>
+                            <p class="text-sm sm:text-base font-bold text-[#243838] leading-snug">
+                                <span class="mr-1">${q.icon}</span>${q[currentLang]}
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 shrink-0 md:w-[340px]">
+                            <button type="button" id="opt-${q.id}-2" onclick="selectOption(${q.id}, 2)"
+                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-[#0E8A8A] text-xs font-bold text-[#243838] ${chosen === 2 ? 'selected-2' : ''}">
+                                ${L.opt2}
+                            </button>
+                            <button type="button" id="opt-${q.id}-1" onclick="selectOption(${q.id}, 1)"
+                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-[#EE8135] text-xs font-bold text-[#243838] ${chosen === 1 ? 'selected-1' : ''}">
+                                ${L.opt1}
+                            </button>
+                            <button type="button" id="opt-${q.id}-0" onclick="selectOption(${q.id}, 0)"
+                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-gray-400 text-xs font-bold text-[#243838] ${chosen === 0 ? 'selected-0' : ''}">
+                                ${L.opt0}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                if (q.part === 1) p1.appendChild(card);
+                else p2.appendChild(card);
+            });
+        }
+
+        // 渲染纸质版双页 A4 表格
+        function renderPaperTables() {
+            const b1 = document.getElementById('paperPart1Body');
+            const b2 = document.getElementById('paperPart2Body');
+            b1.innerHTML = '';
+            b2.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/70';
+                tr.innerHTML = `
+                    <td class="border border-gray-300 px-2 py-2 text-center font-bold text-gray-600">${q.id}</td>
+                    <td class="border border-gray-300 px-3 py-2 text-[#243838] font-medium">${q[currentLang]}</td>
+                    <td class="border border-gray-300 px-2 py-2 text-center text-gray-400">☐</td>
+                    <td class="border border-gray-300 px-2 py-2 text-center text-gray-400">☐</td>
+                    <td class="border border-gray-300 px-2 py-2 text-center text-gray-400">☐</td>
+                `;
+                if (q.part === 1) b1.appendChild(tr);
+                else b2.appendChild(tr);
+            });
+        }
+
+        // 顶部模式切换
+        function switchMode(mode) {
+            currentMode = mode;
+            const interactiveEl = document.getElementById('interactiveModeSection');
+            const guideEl = document.getElementById('guideModeSection');
+            const paperEl = document.getElementById('paperModeSection');
+            const infoBar = document.getElementById('studentInfoBar');
+
+            const btnInt = document.getElementById('btnModeInteractive');
+            const btnGui = document.getElementById('btnModeGuide');
+            const btnPap = document.getElementById('btnModePaper');
+
+            interactiveEl.classList.add('hidden');
+            guideEl.classList.add('hidden');
+            paperEl.classList.add('hidden');
+
+            btnInt.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all';
+            btnGui.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#FBF0DF] text-[#9A5B13] hover:bg-[#F5E1C2] transition-all';
+            btnPap.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all';
+
+            if (mode === 'interactive') {
+                interactiveEl.classList.remove('hidden');
+                infoBar.classList.remove('hidden');
+                btnInt.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
+            } else if (mode === 'guide') {
+                guideEl.classList.remove('hidden');
+                infoBar.classList.add('hidden');
+                btnGui.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#EE8135] text-white shadow-sm transition-all';
+            } else if (mode === 'paper') {
+                paperEl.classList.remove('hidden');
+                infoBar.classList.add('hidden');
+                btnPap.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 点击选项 + 初次作答平滑滚动到下一题
+        function selectOption(qId, scoreValue) {
+            const isFirstTimeAnswering = (userAnswers[qId] === undefined);
+            userAnswers[qId] = scoreValue;
+
+            [2, 1, 0].forEach(val => {
+                const btn = document.getElementById(`opt-${qId}-${val}`);
+                if (!btn) return;
+                btn.classList.remove('selected-2', 'selected-1', 'selected-0');
+                if (val === scoreValue) btn.classList.add(`selected-${val}`);
+            });
+
+            const card = document.getElementById(`q-card-${qId}`);
+            if (card) card.classList.add('answered');
+
+            updateProgressUI();
+
+            if (isFirstTimeAnswering && qId < questionsData.length) {
+                const nextCard = document.getElementById(`q-card-${qId + 1}`);
+                if (nextCard) {
+                    setTimeout(() => {
+                        const rect = nextCard.getBoundingClientRect();
+                        if (rect.top > window.innerHeight * 0.65 || rect.top < 90) {
+                            nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 120);
+                }
+            }
+        }
+
+        // 更新进度条（仅显示已完成题数，绝不显示分数）
+        function updateProgressUI() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = questionsData.length;
+            const pct = Math.round((answeredCount / total) * 100);
+            document.getElementById('progressText').innerText = t().progressCount(answeredCount, total);
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        // 隐藏导师演示模式：连续点击顶部 TEAM Logo 3 次触发
+        function handleLogoSecretClick() {
+            logoClickCount++;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 3) {
+                logoClickCount = 0;
+                switchMode('interactive');
+                fillDemoAnswers();
+            } else {
+                logoClickTimer = setTimeout(() => {
+                    logoClickCount = 0;
+                }, 800);
+            }
+        }
+
+        function fillDemoAnswers() {
+            const L = t();
+            const nameInput = document.getElementById('studentName');
+            const gradeSelect = document.getElementById('studentGrade');
+            const phoneInput = document.getElementById('parentPhone');
+            if (!nameInput.value.trim()) nameInput.value = L.demoName;
+            if (!gradeSelect.value) gradeSelect.selectedIndex = L.demoGradeIndex;
+            if (!phoneInput.value.trim()) phoneInput.value = '012-3456789';
+
+            const demoPattern = {
+                1: 2, 2: 1, 3: 1, 4: 2, 5: 2, 6: 0, 7: 1, 8: 2, 9: 2, 10: 1, 11: 0, 12: 2,
+                13: 1, 14: 2, 15: 2, 16: 2, 17: 1, 18: 1, 19: 1, 20: 1,
+                21: 1, 22: 2, 23: 2, 24: 1, 25: 0, 26: 1, 27: 0, 28: 1
+            };
+            Object.keys(demoPattern).forEach(id => {
+                const qId = parseInt(id, 10);
+                userAnswers[qId] = demoPattern[qId];
+            });
+            renderInteractiveQuestions();
+            updateProgressUI();
+            showToast(L.toastDemo);
+            generateReport(false);
+        }
+
+        function syncAssessorInfo() {
+            const assessorInput = document.getElementById('assessorNameInput');
+            const assessorVal = (assessorInput ? assessorInput.value.trim() : '') || t().defaultAssessor;
+            const signEl = document.getElementById('reportAssessorSign');
+            if (signEl) signEl.innerText = assessorVal;
+        }
+
+        // ==================== 7. 生成双页专业诊断档案（完全定性、无考分） ====================
+        function generateReport(skipAutoDriveSync = false) {
+            const L = t();
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) {
+                const nameInput = document.getElementById('studentName');
+                nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                nameInput.focus();
+                showToast(L.toastNeedName);
+                return;
+            }
+
+            const grade = document.getElementById('studentGrade').value;
+            if (!grade) {
+                const gradeSelect = document.getElementById('studentGrade');
+                gradeSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                gradeSelect.focus();
+                showToast(L.toastNeedGrade);
+                return;
+            }
+
+            const parentPhone = document.getElementById('parentPhone').value.trim();
+            if (!parentPhone) {
+                const phoneInput = document.getElementById('parentPhone');
+                phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                phoneInput.focus();
+                showToast(L.toastNeedPhone);
+                return;
+            }
+
+            const unanswered = questionsData.find(q => userAnswers[q.id] === undefined);
+            if (unanswered) {
+                const card = document.getElementById(`q-card-${unanswered.id}`);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.classList.add('ring-4', 'ring-rose-300');
+                    setTimeout(() => card.classList.remove('ring-4', 'ring-rose-300'), 1800);
+                }
+                showToast(L.toastUnanswered(unanswered.id));
+                return;
+            }
+
+            const dateVal = document.getElementById('testDate').value || new Date().toISOString().split('T')[0];
+            const reportId = (skipAutoDriveSync && latestReportMeta?.reportId)
+                ? latestReportMeta.reportId
+                : `TEAM-LPA-${dateVal.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+            // 后台计算维度倾向（不向学生/家长显示数字考分）
+            const varkScores = { V: 0, A: 0, R: 0, K: 0 };
+            const miScores = {
+                linguistic: 0, logical: 0, spatial: 0, bodily: 0,
+                musical: 0, interpersonal: 0, intrapersonal: 0, naturalistic: 0
+            };
+
+            questionsData.forEach(q => {
+                const val = userAnswers[q.id] || 0;
+                if (q.part === 1) varkScores[q.category] += val;
+                else miScores[q.category] += val;
+            });
+
+            const langVark = varkProfiles[currentLang];
+            const langMi = miProfiles[currentLang];
+
+            const sortedVark = Object.keys(varkScores)
+                .map(k => ({ key: k, score: varkScores[k], profile: langVark[k] }))
+                .sort((a, b) => b.score - a.score);
+
+            const topVark = sortedVark[0];
+            const secondVark = sortedVark[1];
+            const isDualChannel = (topVark.score === secondVark.score && topVark.score > 0);
+            const varkLabelForLog = isDualChannel
+                ? `${topVark.profile.title} + ${secondVark.profile.title}`
+                : `${topVark.profile.title} (${secondVark.profile.title})`;
+
+            const sortedMi = Object.keys(miScores)
+                .map(k => ({ key: k, score: miScores[k], ...langMi[k] }))
+                .sort((a, b) => b.score - a.score);
+
+            // 更新抬头档案信息
+            document.getElementById('reportStudentName').innerText = name;
+            document.getElementById('reportStudentMeta').innerText = `${grade} · ${dateVal}`;
+            document.getElementById('reportParentPhone').innerText = `${L.rptPhonePrefix}${parentPhone}`;
+            document.getElementById('reportIdDisplay').innerText = `${L.rptIdPrefix}${reportId}`;
+            document.getElementById('reportStudentNameP2').innerText = `${name} (${grade})`;
+            document.getElementById('reportIdDisplayP2').innerText = reportId;
+            document.getElementById('reportSignDate').innerText = dateVal;
+            syncAssessorInfo();
+
+            // 1. 渲染核心学习通道诊断卡
+            const varkBadgesHtml = sortedVark.map((item, idx) => {
+                let tierLabel = L.varkTierRegular;
+                let tierClass = 'bg-white text-gray-500 border-gray-200';
+                if (idx === 0 || (idx === 1 && isDualChannel)) {
+                    tierLabel = isDualChannel ? L.varkTierDual : L.varkTierPrimary;
+                    tierClass = 'bg-[#0E8A8A] text-white border-[#0E8A8A]';
+                } else if (idx === 1 || (idx === 2 && isDualChannel)) {
+                    tierLabel = L.varkTierSecondary;
+                    tierClass = 'bg-[#FBF0DF] text-[#C86419] border-[#EE8135]/40';
+                }
+                return `
+                    <div class="rounded-xl px-3 py-2 border ${tierClass} flex items-center justify-between text-xs font-bold">
+                        <span>${item.profile.badge}</span>
+                        <span class="opacity-95">${tierLabel}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('varkSummaryCard').innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-[#0E8A8A] text-white text-xs font-extrabold mb-1.5">
+                            ${isDualChannel ? L.varkCertDual : L.varkCertSingle}
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-black text-[#243838]">
+                            ${isDualChannel ? `${topVark.profile.title} × ${secondVark.profile.title}` : topVark.profile.title}
+                        </h4>
+                    </div>
+                </div>
+                <p class="text-sm font-bold text-[#0E8A8A] mb-2">${topVark.profile.tagline}</p>
+                <p class="text-xs sm:text-sm text-gray-700 leading-relaxed mb-4">
+                    ${topVark.profile.summary}
+                    ${isDualChannel ? L.varkDualExtra(secondVark.profile.title) : L.varkSingleExtra(secondVark.profile.title)}
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${varkBadgesHtml}
+                </div>
+            `;
+
+            // 2. 渲染三大主科提分秘籍
+            document.getElementById('subjectStrategiesGrid').innerHTML = topVark.profile.subjects.map(sub => `
+                <div class="bg-[#FAF6EF] rounded-2xl p-4 border border-[#EE8135]/25 flex flex-col">
+                    <div class="text-sm font-black text-[#C86419] mb-2">${sub.name}</div>
+                    <p class="text-xs text-gray-700 leading-relaxed flex-grow">${sub.tip}</p>
+                </div>
+            `).join('');
+
+            // 3. 渲染八大多元智能全景定性图谱
+            document.getElementById('allMiSpectrumGrid').innerHTML = sortedMi.map((mi, idx) => {
+                let tierText = L.miTierGrow;
+                let barColor = 'bg-[#94A3B8]';
+                let badgeBg = 'bg-gray-100 text-gray-600';
+                let barWidth = '42%';
+
+                if (idx < 2) {
+                    tierText = L.miTierCore;
+                    barColor = 'bg-gradient-to-r from-[#0E8A8A] to-[#17B2B2]';
+                    badgeBg = 'bg-[#E6F4F3] text-[#0E8A8A]';
+                    barWidth = '92%';
+                } else if (idx < 5 && mi.score >= 2) {
+                    tierText = L.miTierStrong;
+                    barColor = 'bg-gradient-to-r from-[#EE8135] to-[#F4CB2A]';
+                    badgeBg = 'bg-[#FBF0DF] text-[#C86419]';
+                    barWidth = '68%';
+                }
+
+                return `
+                    <div class="bg-white rounded-xl p-2.5 border border-gray-200/80">
+                        <div class="flex items-center justify-between text-xs mb-1.5 gap-1">
+                            <span class="font-extrabold text-[#243838]">${mi.icon} ${mi.shortName}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeBg}">${tierText}</span>
+                        </div>
+                        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full ${barColor}" style="width: ${barWidth};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. 渲染 Top 2 闪亮天赋深度解析
+            document.getElementById('top2MiContainer').innerHTML = sortedMi.slice(0, 2).map((mi, idx) => `
+                <div class="bg-gradient-to-br from-[#FFF8F9] to-[#FAF6EF] rounded-2xl p-4 border-2 border-[#E6245B]/20">
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <div class="text-base font-black text-[#243838]">${mi.icon} ${mi.shortName}</div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E6245B] text-white text-[10px] font-extrabold shrink-0">${L.miBadgeLabel(idx + 1)}</span>
+                    </div>
+                    <p class="text-xs text-gray-700 leading-relaxed mb-2">${mi.desc}</p>
+                    <div class="text-xs bg-white/90 rounded-xl p-2.5 border border-[#E6245B]/15 text-[#243838]">
+                        <strong class="text-[#C41D4C]">${L.miNurtureLabel}</strong>${mi.nurtureTip}
+                    </div>
+                </div>
+            `).join('');
+
+            // 5. 渲染家长 Do's & Don'ts 避坑对照表
+            document.getElementById('parentDosDontsGrid').innerHTML = `
+                <div class="bg-emerald-50/75 rounded-2xl p-4 border border-emerald-200">
+                    <div class="text-xs sm:text-sm font-black text-emerald-800 mb-2">${L.dosTitle}</div>
+                    <ul class="space-y-1.5 text-xs text-emerald-950 leading-relaxed list-disc pl-4">
+                        ${topVark.profile.dos.map(d => `<li>${d}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="bg-rose-50/75 rounded-2xl p-4 border border-rose-200">
+                    <div class="text-xs sm:text-sm font-black text-rose-800 mb-2">${L.dontsTitle}</div>
+                    <ul class="space-y-1.5 text-xs text-rose-950 leading-relaxed list-disc pl-4">
+                        ${topVark.profile.donts.map(d => `<li>${d}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            latestReportMeta = {
+                reportId,
+                studentName: name,
+                grade,
+                parentPhone,
+                testDate: dateVal,
+                varkResult: varkLabelForLog,
+                top2Mi: `${sortedMi[0].shortName} + ${sortedMi[1].shortName}`,
+                assessor: document.getElementById('assessorNameInput').value.trim() || L.defaultAssessor
+            };
+
+            // 显示报告区
+            document.getElementById('quizProgressWrapper').classList.add('hidden');
+            document.getElementById('quizQuestionsArea').classList.add('hidden');
+            document.getElementById('reportSection').classList.remove('hidden');
+
+            if (!skipAutoDriveSync) {
+                document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => {
+                    uploadReportPngToDrive(false);
+                }, 600);
+            }
+        }
+
+        // 重设全部内容（清除名字、年级、家长联络号码与所有题目）
+        function resetQuiz() {
+            userAnswers = {};
+            latestReportMeta = null;
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentGrade').selectedIndex = 0;
+            document.getElementById('parentPhone').value = '';
+            document.getElementById('testDate').value = new Date().toISOString().split('T')[0];
+
+            renderInteractiveQuestions();
+            updateProgressUI();
+
+            const statusEl = document.getElementById('driveSyncStatus');
+            if (statusEl) {
+                statusEl.className = 'text-xs font-medium px-3.5 py-2 rounded-xl bg-[#FAF6EF] text-gray-600 border border-gray-200 flex items-center gap-2';
+                statusEl.innerHTML = `<span>☁️</span><span id="driveSyncText">${t().driveWaiting}</span>`;
+            }
+
+            document.getElementById('reportSection').classList.add('hidden');
+            document.getElementById('quizProgressWrapper').classList.remove('hidden');
+            document.getElementById('quizQuestionsArea').classList.remove('hidden');
+            switchMode('interactive');
+            showToast(t().toastReset);
+        }
+
+        // ==================== 8. 精准双页 A4 PDF 与信笺级高清 PNG 导出引擎 ====================
+        async function renderPagesToA4PDF(pageIds, fileName, triggerBtnId) {
+            const L = t();
+            const btn = document.getElementById(triggerBtnId);
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span>⏳</span><span>${L.toastPdfBusy}</span>`;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const a4WidthMm = 210;
+                const a4HeightMm = 297;
+                const marginMm = 8;
+                const maxW = a4WidthMm - marginMm * 2;
+                const maxH = a4HeightMm - marginMm * 2;
+
+                const stage = document.createElement('div');
+                stage.style.position = 'fixed';
+                stage.style.left = '-99999px';
+                stage.style.top = '0';
+                stage.style.width = '794px';
+                stage.style.background = '#FFFFFF';
+                document.body.appendChild(stage);
+
+                for (let i = 0; i < pageIds.length; i++) {
+                    const srcEl = document.getElementById(pageIds[i]);
+                    const clone = srcEl.cloneNode(true);
+                    clone.style.width = '794px';
+                    clone.style.minHeight = '1080px';
+                    clone.style.borderRadius = '0px';
+                    clone.style.boxShadow = 'none';
+                    clone.style.border = 'none';
+                    clone.style.margin = '0';
+                    stage.innerHTML = '';
+                    stage.appendChild(clone);
+
+                    const canvas = await html2canvas(clone, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#FFFFFF',
+                        width: 794,
+                        windowWidth: 794
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.96);
+                    let renderW = maxW;
+                    let renderH = (canvas.height * renderW) / canvas.width;
+
+                    if (renderH > maxH) {
+                        const ratio = maxH / renderH;
+                        renderH = maxH;
+                        renderW = renderW * ratio;
+                    }
+
+                    const offsetX = (a4WidthMm - renderW) / 2;
+                    const offsetY = marginMm;
+
+                    if (i > 0) pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH);
+                }
+
+                document.body.removeChild(stage);
+                pdf.save(fileName);
+
+                if (btn) {
+                    btn.innerHTML = `<span>✅</span><span>${L.toastPdfDone}</span>`;
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    }, 2200);
+                }
+                showToast(L.toastPdfOk(fileName));
+            } catch (err) {
+                console.error('PDF 导出错误:', err);
+                if (btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+                showToast(L.toastPdfErr);
+            }
+        }
+
+        function exportReportToPDF() {
+            const safeName = (latestReportMeta?.studentName || 'Student').replace(/[\\/:*?"<>|]/g, '');
+            const safeDate = latestReportMeta?.testDate || new Date().toISOString().split('T')[0];
+            renderPagesToA4PDF(
+                ['reportPage1', 'reportPage2'],
+                t().pdfReportFile(safeDate, safeName),
+                'btnDownloadReportPdf'
+            );
+        }
+
+        function exportPaperToPDF() {
+            renderPagesToA4PDF(
+                ['paperPage1', 'paperPage2'],
+                t().pdfPaperFile,
+                'btnDownloadPaperPdf'
+            );
+        }
+
+        // 生成带专业暖米信笺边框的高清一图流 PNG（供本地保存与 Google Drive 自动归档共用）
+        async function buildReportPngDataUrl() {
+            const page1 = document.getElementById('reportPage1');
+            const page2 = document.getElementById('reportPage2');
+
+            const stage = document.createElement('div');
+            stage.style.position = 'fixed';
+            stage.style.left = '-99999px';
+            stage.style.top = '0';
+            stage.style.width = '860px';
+            stage.style.background = '#FAF6EF';
+            stage.style.padding = '30px';
+            document.body.appendChild(stage);
+
+            const frame = document.createElement('div');
+            frame.style.background = '#FFFFFF';
+            frame.style.border = '3px solid #0E8A8A';
+            frame.style.borderRadius = '18px';
+            frame.style.padding = '28px 32px';
+            frame.style.boxShadow = '0 0 0 6px #E6F4F3';
+
+            const c1 = page1.cloneNode(true);
+            const c2 = page2.cloneNode(true);
+
+            [c1, c2].forEach(c => {
+                c.style.border = 'none';
+                c.style.boxShadow = 'none';
+                c.style.borderRadius = '0';
+                c.style.padding = '0';
+                c.querySelectorAll('.pdf-only-footer, .pdf-only-header').forEach(el => el.remove());
+            });
+
+            c2.style.marginTop = '22px';
+            c2.style.paddingTop = '22px';
+            c2.style.borderTop = '2px dashed #CBE7E5';
+
+            const unifiedFooter = document.createElement('div');
+            unifiedFooter.style.marginTop = '24px';
+            unifiedFooter.style.paddingTop = '14px';
+            unifiedFooter.style.borderTop = '2px solid #E6F4F3';
+            unifiedFooter.style.display = 'flex';
+            unifiedFooter.style.justifyContent = 'space-between';
+            unifiedFooter.style.alignItems = 'center';
+            unifiedFooter.style.fontSize = '12px';
+            unifiedFooter.innerHTML = `
+                <span style="font-weight: 800; color: #0E8A8A; letter-spacing: 0.5px;">Teenagers Affirmation Movement (TEAM)</span>
+                <span style="color: #6B7280;">${t().pngUnifiedSub}</span>
+            `;
+
+            frame.appendChild(c1);
+            frame.appendChild(c2);
+            frame.appendChild(unifiedFooter);
+            stage.appendChild(frame);
+
+            const canvas = await html2canvas(stage, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#FAF6EF',
+                width: 860,
+                windowWidth: 860
+            });
+
+            document.body.removeChild(stage);
+            return canvas.toDataURL('image/png');
+        }
+
+        async function exportReportToPNG() {
+            const L = t();
+            const btn = document.getElementById('btnDownloadReportPng');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳</span><span>${L.toastPngBusy}</span>`;
+
+            try {
+                const pngDataUrl = await buildReportPngDataUrl();
+                const safeName = (latestReportMeta?.studentName || 'Student').replace(/[\\/:*?"<>|]/g, '');
+                const safeDate = latestReportMeta?.testDate || new Date().toISOString().split('T')[0];
+                const fileName = L.pngReportFile(safeDate, safeName);
+
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = pngDataUrl;
+                link.click();
+
+                btn.innerHTML = `<span>✅</span><span>${L.toastPngDone}</span>`;
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }, 2200);
+                showToast(L.toastPngOk(fileName));
+            } catch (err) {
+                console.error('PNG 导出错误:', err);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                showToast(L.toastPngErr);
+            }
+        }
+
+        // ==================== 9. Google Drive 自动归档上传 ====================
+        async function uploadReportPngToDrive(isManualClick) {
+            if (!latestReportMeta || !DEFAULT_DRIVE_WEBHOOK_URL) return;
+            const L = t();
+
+            const statusEl = document.getElementById('driveSyncStatus');
+            const btnManual = document.getElementById('btnManualSyncDrive');
+            if (statusEl) {
+                statusEl.className = 'text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-2';
+                statusEl.innerHTML = `<span>⏳</span><span>${L.driveUploading}</span>`;
+            }
+            if (btnManual) btnManual.disabled = true;
+
+            try {
+                const pngDataUrl = await buildReportPngDataUrl();
+                const base64Data = pngDataUrl.split(',')[1];
+                const safeName = latestReportMeta.studentName.replace(/[\\/:*?"<>|]/g, '');
+                const safeGrade = latestReportMeta.grade.replace(/\s+/g, '');
+                const fileName = L.drivePngFile(latestReportMeta.testDate, safeName, safeGrade);
+
+                const payload = JSON.stringify({
+                    fileName,
+                    imageBase64: base64Data,
+                    reportId: latestReportMeta.reportId,
+                    studentName: latestReportMeta.studentName,
+                    grade: latestReportMeta.grade,
+                    parentPhone: latestReportMeta.parentPhone,
+                    testDate: latestReportMeta.testDate,
+                    varkResult: latestReportMeta.varkResult,
+                    top2Mi: latestReportMeta.top2Mi,
+                    assessor: document.getElementById('assessorNameInput').value.trim() || L.defaultAssessor
+                });
+
+                await fetch(DEFAULT_DRIVE_WEBHOOK_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payload
+                });
+
+                if (statusEl) {
+                    statusEl.className = 'text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-2';
+                    statusEl.innerHTML = `<span>✅</span><span>${L.driveSuccess(fileName, latestReportMeta.parentPhone)}</span>`;
+                }
+                if (isManualClick) showToast(L.toastDriveManual);
+            } catch (err) {
+                console.error('Google Drive 上传失败:', err);
+                if (statusEl) {
+                    statusEl.className = 'text-xs font-bold px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-2';
+                    statusEl.innerHTML = `<span>⚠️</span><span>${L.driveFail}</span>`;
+                }
+            } finally {
+                if (btnManual) btnManual.disabled = false;
+            }
+        }
+
+        // 底部轻提示
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.innerText = msg;
+            box.classList.remove('hide');
+            box.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('show');
+                box.classList.add('hide');
+            }, 3000);
+        }
+
+        // 启动应用
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
