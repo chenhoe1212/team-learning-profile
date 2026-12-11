@@ -3,65 +3,312 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TEAM 小学生学习偏好与天赋自测卡 | Primary Learning Profile</title>
+    <title>TEAM 学习偏好与天赋自测卡 | Learning Profile</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 PDF 与高清图片导出库 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- 引入中英文字体 Noto Sans SC 与 Inter -->
+    <!-- 引入温暖几何字体 Plus Jakarta Sans 与 Noto Sans SC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Noto+Sans+SC:wght@400;500;600;700;900&family=Noto+Serif+SC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #FAF6EF;
-            color: #243838;
+        :root {
+            --canvas: #F5EFE6;
+            --surface: #FFFDF9;
+            --surface-tint: #F9F4EB;
+            --ink: #182929;
+            --ink-muted: #526767;
+            --teal: #0C7E7E;
+            --teal-deep: #085E5E;
+            --teal-soft: #E9F5F4;
+            --amber: #DF7126;
+            --amber-deep: #B45212;
+            --amber-soft: #FDF2E6;
+            --crimson: #D92356;
+            --hairline: rgba(24, 41, 41, 0.11);
+            --hairline-teal: rgba(12, 126, 126, 0.22);
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
         }
-        /* 自定义选项按钮选中态 */
+
+        html {
+            scroll-behavior: smooth;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canvas);
+            background-image:
+                linear-gradient(to right, rgba(12, 126, 126, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(12, 126, 126, 0.04) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: var(--ink);
+            caret-color: var(--teal);
+        }
+
+        .font-editorial {
+            font-family: 'Fraunces', 'Noto Serif SC', Georgia, serif;
+            letter-spacing: -0.015em;
+        }
+
+        /* 主题化浏览器选中与滚动条表面（Impeccable Craft Floor） */
+        ::selection {
+            background-color: rgba(12, 126, 126, 0.18);
+            color: var(--ink);
+        }
+        ::-webkit-scrollbar {
+            width: 9px;
+            height: 9px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--canvas);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(12, 126, 126, 0.26);
+            border-radius: 999px;
+            border: 2px solid var(--canvas);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(12, 126, 126, 0.45);
+        }
+
+        h1, h2, h3, h4 {
+            text-wrap: balance;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 键盘无障碍焦点环 */
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2.5px solid var(--teal);
+            outline-offset: 2px;
+        }
+
+        /* Awwwards 建筑感纸笺外框 */
+        .elevated-shell {
+            background-color: var(--surface);
+            border: 1px solid var(--hairline);
+            box-shadow:
+                0 1px 2px rgba(24, 41, 41, 0.04),
+                0 20px 48px -20px rgba(12, 126, 126, 0.14);
+        }
+
+        .editorial-rule-top {
+            position: relative;
+            overflow: hidden;
+        }
+        .editorial-rule-top::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0C7E7E 0%, #14A098 52%, #DF7126 84%, #F2C438 100%);
+        }
+
+        /* 表单输入框精致质感 */
+        .field-control {
+            background-color: var(--surface-tint);
+            border: 1px solid rgba(24, 41, 41, 0.15);
+            color: var(--ink);
+            transition: border-color 0.2s var(--ease-out-expo), background-color 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo);
+        }
+        .field-control:hover {
+            border-color: rgba(12, 126, 126, 0.45);
+        }
+        .field-control:focus {
+            background-color: #FFFFFF;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3.5px rgba(12, 126, 126, 0.12);
+            outline: none;
+        }
+
+        /* 答题按钮触感反馈与鲜明选中色彩 */
+        @keyframes optPop {
+            0% { transform: scale(0.95); }
+            55% { transform: scale(1.035); }
+            100% { transform: scale(1); }
+        }
         .opt-btn {
-            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.18s var(--ease-out-expo), background-color 0.18s var(--ease-out-expo), border-color 0.18s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo), color 0.18s ease;
+            min-height: 46px;
+            cursor: pointer;
+        }
+        .opt-btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 18px -10px rgba(24, 41, 41, 0.24);
         }
         .opt-btn:active {
-            transform: scale(0.97);
+            transform: translateY(0) scale(0.97);
         }
         .opt-btn.selected-2 {
-            background-color: #0E8A8A;
-            color: #FFFFFF;
-            border-color: #0E8A8A;
-            box-shadow: 0 4px 12px rgba(14, 138, 138, 0.28);
+            background-color: #0C7E7E !important;
+            color: #FFFFFF !important;
+            border-color: #0C7E7E !important;
+            box-shadow: 0 10px 22px -8px rgba(12, 126, 126, 0.58) !important;
+            animation: optPop 0.26s var(--ease-out-expo);
         }
         .opt-btn.selected-1 {
-            background-color: #EE8135;
-            color: #FFFFFF;
-            border-color: #EE8135;
-            box-shadow: 0 4px 12px rgba(238, 129, 53, 0.25);
+            background-color: #DF7126 !important;
+            color: #FFFFFF !important;
+            border-color: #DF7126 !important;
+            box-shadow: 0 10px 22px -8px rgba(223, 113, 38, 0.54) !important;
+            animation: optPop 0.26s var(--ease-out-expo);
         }
         .opt-btn.selected-0 {
-            background-color: #64748B;
-            color: #FFFFFF;
-            border-color: #64748B;
-            box-shadow: 0 4px 10px rgba(100, 116, 139, 0.22);
+            background-color: #4D5E70 !important;
+            color: #FFFFFF !important;
+            border-color: #4D5E70 !important;
+            box-shadow: 0 8px 18px -8px rgba(77, 94, 112, 0.48) !important;
+            animation: optPop 0.26s var(--ease-out-expo);
         }
-        /* 题目卡片状态 */
+
+        /* 题目卡片层次与按选项变色的作答反馈 */
         .q-card {
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .q-card.answered {
-            border-color: rgba(14, 138, 138, 0.35);
             background-color: #FFFFFF;
+            border: 1.5px solid rgba(24, 41, 41, 0.09);
+            box-shadow: 0 2px 6px rgba(24, 41, 41, 0.03);
+            transition: border-color 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), transform 0.22s var(--ease-out-expo), background-color 0.22s ease;
         }
-        /* 报告标准页视觉效果 */
+        .q-card:hover {
+            border-color: rgba(12, 126, 126, 0.34);
+            box-shadow: 0 12px 26px -14px rgba(12, 126, 126, 0.18);
+            transform: translateY(-1px);
+        }
+        .q-card.answered-2 {
+            border-color: rgba(12, 126, 126, 0.42) !important;
+            background-color: #F4FBF9 !important;
+        }
+        .q-card.answered-2 .q-num {
+            background-color: #0C7E7E !important;
+            color: #FFFFFF !important;
+        }
+        .q-card.answered-1 {
+            border-color: rgba(223, 113, 38, 0.42) !important;
+            background-color: #FFF9F2 !important;
+        }
+        .q-card.answered-1 .q-num {
+            background-color: #DF7126 !important;
+            color: #FFFFFF !important;
+        }
+        .q-card.answered-0 {
+            border-color: rgba(77, 94, 112, 0.36) !important;
+            background-color: #F6F8FA !important;
+        }
+        .q-card.answered-0 .q-num {
+            background-color: #4D5E70 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* BGM 律动小音柱动画 */
+        @keyframes eqBounce {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            display: inline-block;
+            width: 2.5px;
+            height: 11px;
+            border-radius: 99px;
+            background-color: currentColor;
+            transform-origin: bottom;
+            opacity: 0.45;
+        }
+        .bgm-playing .eq-bar {
+            opacity: 1;
+            animation: eqBounce 0.9s ease-in-out infinite;
+        }
+        .bgm-playing .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .bgm-playing .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+
+        /* 全部完成时提交按钮微妙呼吸提示 */
+        @keyframes readyGlow {
+            0%, 100% { box-shadow: 0 14px 30px -8px rgba(12, 126, 126, 0.40); }
+            50% { box-shadow: 0 18px 38px -4px rgba(12, 126, 126, 0.58); }
+        }
+        .ready-pulse {
+            animation: readyGlow 2.2s ease-in-out infinite;
+        }
+
+        /* 报告标准页：典藏档案纸笺质感 */
         .report-a4-page {
             background-color: #FFFFFF;
-            border: 2px solid #D5ECEA;
+            border: 1px solid rgba(12, 126, 126, 0.22);
             border-radius: 20px;
-            box-shadow: 0 12px 30px rgba(14, 138, 138, 0.08);
+            box-shadow:
+                0 2px 6px rgba(24, 41, 41, 0.04),
+                0 22px 48px -18px rgba(12, 126, 126, 0.15);
         }
+
+        /* 报告章节编号徽章（无嵌套 span，浏览器与 html2canvas 均稳定居中） */
+        .rpt-sec-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            line-height: 1;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 报告胶囊徽章（纯文本直接放置，零嵌套 span，杜绝 html2canvas 丢字与下沉） */
+        .rpt-pill {
+            display: inline-block;
+            line-height: 1.25;
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .rpt-pill-lg {
+            padding: 5px 14px;
+            font-size: 12px;
+        }
+        .rpt-pill-md {
+            padding: 4px 11px;
+            font-size: 11px;
+        }
+        .rpt-pill-sm {
+            padding: 3px 9px;
+            font-size: 10px;
+        }
+
+        /* html2canvas 导出时以 inline-block + 底部微调补偿 CJK 基线，保证文字 100% 可见且严格居中 */
+        .export-canvas-stage .rpt-pill {
+            display: inline-block !important;
+            line-height: 1.2 !important;
+            vertical-align: middle !important;
+        }
+        .export-canvas-stage .rpt-pill-lg {
+            padding: 2px 14px 8px 14px !important;
+        }
+        .export-canvas-stage .rpt-pill-md {
+            padding: 2px 11px 7px 11px !important;
+        }
+        .export-canvas-stage .rpt-pill-sm {
+            padding: 1px 9px 6px 9px !important;
+        }
+        .export-canvas-stage .rpt-sec-badge {
+            display: inline-block !important;
+            width: 28px !important;
+            height: 28px !important;
+            line-height: 23px !important;
+            text-align: center !important;
+            padding: 0 !important;
+        }
+
         /* Toast 动画 */
         #toastBox {
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.25s var(--ease-out-expo), transform 0.25s var(--ease-out-expo);
         }
         #toastBox.show {
             opacity: 1;
@@ -70,133 +317,179 @@
         }
         #toastBox.hide {
             opacity: 0;
-            transform: translate(-50%, 20px);
+            transform: translate(-50%, 16px);
             pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen pb-16 selection:bg-[#0E8A8A]/20">
+<body class="min-h-screen pb-20">
 
     <!-- 顶部品牌与导航容器 -->
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
-        <header class="bg-white rounded-3xl shadow-sm border-2 border-[#0E8A8A]/20 p-5 sm:p-7">
-            <!-- 第一行：TEAM Logo + 语言切换 + 模式切换 + 重设按钮 -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
+        <header class="elevated-shell editorial-rule-top rounded-3xl p-5 sm:p-8">
+            <!-- 第一行：TEAM Logo + 分段导航 + 语言切换 + 轻量重设 -->
             <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
                 <!-- TEAM Logo（连点3次静默触发导师示例演示模式） -->
-                <div id="topLogoTrigger" onclick="handleLogoSecretClick()" class="flex items-center gap-3 cursor-pointer select-none" title="Teenagers Affirmation Movement (TEAM)">
-                    <div id="headerLogoSlot" class="w-36 sm:w-44"></div>
-                    <div class="hidden sm:block border-l-2 border-[#0E8A8A]/20 pl-3">
-                        <div class="text-xs font-bold tracking-wider text-[#0E8A8A] uppercase">Learning Discovery</div>
-                        <div id="headerSubtitle" class="text-sm font-extrabold text-[#243838]">小学生学习偏好与天赋自测卡</div>
+                <div id="topLogoTrigger" onclick="handleLogoSecretClick()" class="flex items-center gap-3.5 cursor-pointer select-none group" title="Teenagers Affirmation Movement (TEAM)">
+                    <div id="headerLogoSlot" class="w-36 sm:w-44 transition-transform duration-200 group-hover:scale-[1.02]"></div>
+                    <div class="hidden sm:block border-l border-[#0E8A8A]/20 pl-3.5">
+                        <div id="headerSubtitle" class="font-editorial text-lg sm:text-xl font-bold text-[#182929] leading-snug">学习偏好与天赋自测卡</div>
                     </div>
                 </div>
 
-                <!-- 右侧：语言切换胶囊 + 模式切换 + 重设 -->
-                <div class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
+                <!-- 右侧：分段模式导航 + 语言胶囊 + 轻量重设 -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 w-full lg:w-auto">
+                    <!-- 3 模式分段切换组 -->
+                    <nav class="inline-flex flex-wrap items-center justify-center bg-[#F4EFE6] p-1 rounded-2xl border border-[#0E8A8A]/12 gap-1" aria-label="View Modes">
+                        <button id="btnModeInteractive" type="button" onclick="switchMode('interactive')"
+                            class="mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all">
+                            💻 互动自测模式
+                        </button>
+                        <button id="btnModeGuide" type="button" onclick="switchMode('guide')"
+                            class="mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#466060] hover:text-[#C25E18] hover:bg-white/70 transition-all">
+                            📖 开场导览
+                        </button>
+                        <button id="btnModePaper" type="button" onclick="switchMode('paper')"
+                            class="mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#466060] hover:text-[#0E8A8A] hover:bg-white/70 transition-all">
+                            📄 纸质版问卷 (下载PDF)
+                        </button>
+                    </nav>
+
                     <!-- 中/英一键切换器 -->
-                    <div class="inline-flex items-center bg-[#FAF6EF] p-1 rounded-2xl border-2 border-[#0E8A8A]/25" role="group" aria-label="Language Switcher">
+                    <div class="inline-flex items-center bg-[#F4EFE6] p-1 rounded-xl border border-[#0E8A8A]/12" role="group" aria-label="Language Switcher">
                         <button id="btnLangZh" type="button" onclick="setLanguage('zh')"
-                            class="px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm">
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0E8A8A] text-white shadow-sm">
                             中文
                         </button>
                         <button id="btnLangEn" type="button" onclick="setLanguage('en')"
-                            class="px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]">
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-[#3D5757] hover:text-[#0E8A8A] hover:bg-white/70">
                             English
                         </button>
                     </div>
 
-                    <button id="btnModeInteractive" type="button" onclick="switchMode('interactive')"
-                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all">
-                        💻 互动自测模式
-                    </button>
-                    <button id="btnModeGuide" type="button" onclick="switchMode('guide')"
-                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#FBF0DF] text-[#9A5B13] hover:bg-[#F5E1C2] transition-all">
-                        📖 5分钟开场导览
-                    </button>
-                    <button id="btnModePaper" type="button" onclick="switchMode('paper')"
-                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all">
-                        📄 纸质版问卷 (下载PDF)
-                    </button>
+                    <!-- 轻音乐 BGM 与互动音效控制器 -->
+                    <div class="inline-flex items-center bg-[#F4EFE6] p-1 rounded-xl border border-[#0C7E7E]/12 gap-1" role="group" aria-label="Audio Controls">
+                        <button id="btnToggleBgm" type="button" onclick="toggleChillBgm()"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#3D5757] hover:text-[#0C7E7E] hover:bg-white/80 transition-all inline-flex items-center gap-1.5"
+                            title="Chill BGM">
+                            <span class="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+                                <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                            </span>
+                            <span id="txtBtnBgm">轻音乐</span>
+                        </button>
+                        <button id="btnToggleSfx" type="button" onclick="toggleSfx()"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-[#0C7E7E] shadow-sm transition-all inline-flex items-center gap-1"
+                            title="Sound Effects">
+                            <span id="iconSfx">🔊</span>
+                            <span id="txtBtnSfx">音效</span>
+                        </button>
+                    </div>
+
+                    <!-- 轻量幽灵风重设按钮（防误触） -->
                     <button id="btnTopReset" type="button" onclick="resetQuiz()"
-                        class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all">
+                        class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600/90 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all">
                         🔄 重设全部内容
                     </button>
                 </div>
             </div>
 
             <!-- 小学生基本信息填写区（仅在互动模式显示） -->
-            <div id="studentInfoBar" class="mt-6 pt-5 border-t-2 border-dashed border-[#0E8A8A]/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+            <div id="studentInfoBar" class="mt-6 pt-6 border-t border-dashed border-[#0E8A8A]/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
                 <div>
-                    <label for="studentName" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                    <label for="studentName" class="block text-[13px] font-bold text-[#0B7474] mb-1.5">
                         <span id="lblStudentName">🧒 你的名字</span> <span class="text-[#E6245B]">*</span>
                     </label>
                     <input type="text" id="studentName" placeholder="例如：林伟明 / Lim Wei Ming"
-                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                        class="field-control w-full min-h-[46px] px-4 py-2.5 rounded-xl text-[15px] font-medium placeholder:text-[#829696]">
                 </div>
                 <div>
-                    <label for="studentGrade" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                    <label for="studentGrade" class="block text-[13px] font-bold text-[#0B7474] mb-1.5">
                         <span id="lblStudentGrade">🎒 就读年级</span> <span class="text-[#E6245B]">*</span>
                     </label>
                     <select id="studentGrade"
-                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                        class="field-control w-full min-h-[46px] px-4 py-2.5 rounded-xl text-[15px] font-medium">
                         <!-- 选项由 JS 按语言动态填充 -->
                     </select>
                 </div>
                 <div>
-                    <label for="parentPhone" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                    <label for="parentPhone" class="block text-[13px] font-bold text-[#0B7474] mb-1.5">
                         <span id="lblParentPhone">📞 家长联络号码</span> <span class="text-[#E6245B]">*</span>
                     </label>
                     <input type="tel" id="parentPhone" placeholder="例如：012-3456789"
-                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                        class="field-control w-full min-h-[46px] px-4 py-2.5 rounded-xl text-[15px] font-medium placeholder:text-[#829696]">
                 </div>
                 <div>
-                    <label for="testDate" class="block text-sm font-bold text-[#0E8A8A] mb-1.5">
+                    <label for="testDate" class="block text-[13px] font-bold text-[#0B7474] mb-1.5">
                         <span id="lblTestDate">📅 评估日期</span>
                     </label>
                     <input type="date" id="testDate"
-                        class="w-full px-4 py-2.5 rounded-2xl bg-[#FAF6EF] border-2 border-[#0E8A8A]/30 focus:border-[#0E8A8A] focus:outline-none text-base font-medium">
+                        class="field-control w-full min-h-[46px] px-4 py-2.5 rounded-xl text-[15px] font-medium tabular-nums">
                 </div>
             </div>
         </header>
     </div>
 
-    <!-- ==================== 视图一：5 分钟开场导览卡（现场辅助工具） ==================== -->
+    <!-- ==================== 视图一：5 分钟开场导览卡（Awwwards 编排式非对称布局） ==================== -->
     <section id="guideModeSection" class="hidden max-w-5xl mx-auto px-3 sm:px-6 mt-6">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#EE8135]/30 shadow-sm">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <span id="guideBadge" class="inline-block px-4 py-1 rounded-full bg-[#FBF0DF] text-[#C86419] text-xs font-extrabold tracking-wider mb-2">
-                    30 分钟测评 · 前 5 分钟暖场导览
+        <div class="elevated-shell editorial-rule-top rounded-3xl p-6 sm:p-11">
+            <div class="max-w-2xl mb-9">
+                <span id="guideBadge" class="inline-block px-3.5 py-1.5 rounded-full bg-[#FDF2E6] text-[#B45212] border border-[#DF7126]/20 text-xs font-bold mb-3.5">
+                    测评暖场导览
                 </span>
-                <h2 id="guideTitle" class="text-2xl sm:text-3xl font-black text-[#243838]">欢迎来到「学习超能力大探索」🚀</h2>
-                <p id="guideDesc" class="text-sm sm:text-base text-gray-600 mt-2">
+                <h2 id="guideTitle" class="font-editorial text-2xl sm:text-4xl font-bold text-[#182929] leading-tight">欢迎来到「学习超能力大探索」🚀</h2>
+                <p id="guideDesc" class="text-sm sm:text-base text-[#526767] mt-3.5 leading-relaxed max-w-xl">
                     每个孩子的大脑都有自己最喜欢的接收方式，找到对了的方法，学习就会变得更轻松！
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <!-- 导览卡 1 -->
-                <div class="bg-[#FAF6EF] rounded-2xl p-5 border-2 border-[#0E8A8A]/20 flex flex-col">
-                    <div class="text-4xl mb-3">🎈</div>
-                    <h3 id="guideCard1Title" class="text-lg font-extrabold text-[#0E8A8A] mb-2">1. 这不是考试，完全不打分</h3>
-                    <p id="guideCard1Text" class="text-sm text-gray-600 leading-relaxed flex-grow"></p>
+            <!-- 严格 1 → 2 → 3 阅读顺序的编辑风 12 列网格 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- 步骤 1（左 5 列）：不打分原则 -->
+                <div class="lg:col-span-5 bg-[#F9F4EB] rounded-2xl p-6 sm:p-7 border border-[#182929]/10 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-white border border-[#0C7E7E]/15 flex items-center justify-center text-[#0C7E7E] mb-4 shadow-sm">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        </div>
+                        <h3 id="guideCard1Title" class="font-editorial text-lg sm:text-xl font-bold text-[#085E5E] mb-2.5">1. 这不是考试，完全不打分</h3>
+                        <p id="guideCard1Text" class="text-sm text-[#526767] leading-relaxed"></p>
+                    </div>
                 </div>
-                <!-- 导览卡 2 -->
-                <div class="bg-[#E6F4F3] rounded-2xl p-5 border-2 border-[#0E8A8A]/25 flex flex-col">
-                    <div class="text-4xl mb-3">🧠</div>
-                    <h3 id="guideCard2Title" class="text-lg font-extrabold text-[#0E8A8A] mb-2">2. 寻找大脑的 4 条吸收通道</h3>
-                    <ul id="guideCard2List" class="text-sm text-gray-700 space-y-1.5 flex-grow"></ul>
+
+                <!-- 步骤 2（右 7 列）：大脑 4 条吸收通道 -->
+                <div class="lg:col-span-7 bg-[#E9F5F4] rounded-2xl p-6 sm:p-7 border border-[#0C7E7E]/20 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-white border border-[#0C7E7E]/15 flex items-center justify-center text-[#0C7E7E] mb-4 shadow-sm">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+                        </div>
+                        <h3 id="guideCard2Title" class="font-editorial text-lg sm:text-xl font-bold text-[#085E5E] mb-3">2. 寻找大脑的 4 条吸收通道</h3>
+                        <ul id="guideCard2List" class="text-sm text-[#203838] space-y-2 leading-relaxed"></ul>
+                    </div>
                 </div>
-                <!-- 导览卡 3 -->
-                <div class="bg-[#FBF0DF] rounded-2xl p-5 border-2 border-[#EE8135]/30 flex flex-col">
-                    <div class="text-4xl mb-3">🌟</div>
-                    <h3 id="guideCard3Title" class="text-lg font-extrabold text-[#C86419] mb-2">3. 解锁 8 大闪亮天赋勋章</h3>
-                    <p id="guideCard3Text" class="text-sm text-gray-700 leading-relaxed flex-grow"></p>
+
+                <!-- 步骤 3（底部通栏 12 列）：解锁 8 大闪亮天赋勋章 -->
+                <div class="lg:col-span-12 bg-[#FDF2E6] rounded-2xl p-6 sm:p-7 border border-[#DF7126]/22 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                    <div class="w-12 h-12 rounded-xl bg-white border border-[#DF7126]/20 flex items-center justify-center text-[#B45212] shrink-0 shadow-sm">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="guideCard3Title" class="font-editorial text-lg sm:text-xl font-bold text-[#B45212] mb-1.5">3. 解锁 8 大闪亮天赋勋章</h3>
+                        <p id="guideCard3Text" class="text-sm text-[#5B412C] leading-relaxed"></p>
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-8 text-center">
+            <div class="mt-9 pt-7 border-t border-[#182929]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs sm:text-sm text-[#526767]">Teenagers Affirmation Movement (TEAM) · VARK × Gardner MI</p>
                 <button id="btnGuideStart" type="button" onclick="switchMode('interactive')"
-                    class="px-8 py-3.5 rounded-2xl bg-[#0E8A8A] hover:bg-[#0B6F6F] text-white font-extrabold text-base shadow-lg shadow-[#0E8A8A]/25 transition-all">
+                    class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#0C7E7E] hover:bg-[#085E5E] text-white font-extrabold text-base shadow-lg shadow-[#0C7E7E]/25 transition-all hover:-translate-y-0.5">
                     🚀 准备好了！开始 28 题超能力探索
                 </button>
             </div>
@@ -207,15 +500,15 @@
     <main id="interactiveModeSection" class="max-w-5xl mx-auto px-3 sm:px-6 mt-5">
 
         <!-- 吸顶答题进度条（完全隐藏分数，仅显示进度） -->
-        <div id="quizProgressWrapper" class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:px-5 shadow-md border-2 border-[#0E8A8A]/20 mb-6">
-            <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2 gap-2">
-                <span class="text-[#0E8A8A] flex items-center gap-1.5">
+        <div id="quizProgressWrapper" class="sticky top-2.5 z-30 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3.5 sm:px-5 shadow-[0_8px_24px_-8px_rgba(14,138,138,0.16)] border border-[#0E8A8A]/18 mb-6">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2.5 gap-2">
+                <span class="text-[#0B7474] flex items-center gap-1.5">
                     <span>✨</span>
                     <span id="progressLabel">小勇士答题进度（没有对错，凭直觉选哦！）</span>
                 </span>
-                <span id="progressText" class="px-2.5 py-0.5 rounded-full bg-[#E6F4F3] text-[#0E8A8A] shrink-0">已完成 0 / 28 题</span>
+                <span id="progressText" class="tabular-nums px-3 py-0.5 rounded-full bg-[#EBF6F5] text-[#0B7474] border border-[#0E8A8A]/15 shrink-0">已完成 0 / 28 题</span>
             </div>
-            <div class="w-full h-3 bg-[#FAF6EF] rounded-full overflow-hidden border border-[#0E8A8A]/15">
+            <div class="w-full h-2.5 bg-[#F2ECE1] rounded-full overflow-hidden">
                 <div id="progressBar" class="h-full bg-gradient-to-r from-[#0E8A8A] via-[#EE8135] to-[#F4CB2A] rounded-full transition-all duration-300" style="width: 0%;"></div>
             </div>
         </div>
@@ -223,67 +516,67 @@
         <!-- 问卷题目区域 -->
         <div id="quizQuestionsArea" class="space-y-8">
             <!-- 第一部分：VARK 学习风格（1-12题） -->
-            <section class="bg-[#E6F4F3]/70 rounded-3xl p-4 sm:p-6 border-2 border-[#0E8A8A]/20">
-                <div class="flex items-center gap-3 mb-5">
-                    <div class="w-11 h-11 rounded-2xl bg-[#0E8A8A] text-white flex items-center justify-center text-xl font-black shadow-sm shrink-0">1</div>
+            <section class="bg-[#EDF7F6]/90 rounded-3xl p-4 sm:p-7 border border-[#0E8A8A]/18 shadow-[0_4px_20px_-8px_rgba(14,138,138,0.10)]">
+                <div class="flex items-start sm:items-center gap-3.5 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#0E8A8A] text-white flex items-center justify-center text-lg font-black shadow-sm shrink-0 tabular-nums">1</div>
                     <div>
-                        <h2 id="part1Title" class="text-lg sm:text-xl font-black text-[#0E8A8A]">第一关：我最喜欢的学习方式（第 1 – 12 题）</h2>
-                        <p id="part1Subtitle" class="text-xs sm:text-sm text-gray-600">回想平时在华小、补习班或家里温习功课的时候，哪种感觉最像你？</p>
+                        <h2 id="part1Title" class="font-editorial text-xl sm:text-2xl font-bold text-[#085E5E]">第一关：我最喜欢的学习方式（第 1 – 12 题）</h2>
+                        <p id="part1Subtitle" class="text-xs sm:text-sm text-[#4A6464] mt-0.5">回想平时在华小、补习班或家里温习功课的时候，哪种感觉最像你？</p>
                     </div>
                 </div>
-                <div id="part1Container" class="space-y-3.5"></div>
+                <div id="part1Container" class="space-y-3"></div>
             </section>
 
             <!-- 第二部分：八大多元智能（13-28题） -->
-            <section class="bg-[#FBF0DF]/75 rounded-3xl p-4 sm:p-6 border-2 border-[#EE8135]/25">
-                <div class="flex items-center gap-3 mb-5">
-                    <div class="w-11 h-11 rounded-2xl bg-[#EE8135] text-white flex items-center justify-center text-xl font-black shadow-sm shrink-0">2</div>
+            <section class="bg-[#FDF4E8]/95 rounded-3xl p-4 sm:p-7 border border-[#EE8135]/20 shadow-[0_4px_20px_-8px_rgba(238,129,53,0.10)]">
+                <div class="flex items-start sm:items-center gap-3.5 mb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#EE8135] text-white flex items-center justify-center text-lg font-black shadow-sm shrink-0 tabular-nums">2</div>
                     <div>
-                        <h2 id="part2Title" class="text-lg sm:text-xl font-black text-[#C86419]">第二关：我的闪亮天赋雷达（第 13 – 28 题）</h2>
-                        <p id="part2Subtitle" class="text-xs sm:text-sm text-gray-600">看看下面这些平时喜欢做或擅长的事情，选出最像你的表情吧！</p>
+                        <h2 id="part2Title" class="font-editorial text-xl sm:text-2xl font-bold text-[#B45212]">第二关：我的闪亮天赋雷达（第 13 – 28 题）</h2>
+                        <p id="part2Subtitle" class="text-xs sm:text-sm text-[#6E533B] mt-0.5">看看下面这些平时喜欢做或擅长的事情，选出最像你的表情吧！</p>
                     </div>
                 </div>
-                <div id="part2Container" class="space-y-3.5"></div>
+                <div id="part2Container" class="space-y-3"></div>
             </section>
 
             <!-- 提交按钮区 -->
-            <div class="text-center pt-2 pb-6">
+            <div class="text-center pt-3 pb-8">
                 <button id="btnSubmitQuiz" type="button" onclick="generateReport(false)"
-                    class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-[#0E8A8A] to-[#13A4A4] hover:from-[#0B7171] hover:to-[#0E8A8A] text-white font-black text-lg shadow-xl shadow-[#0E8A8A]/25 transition-all transform hover:-translate-y-0.5">
+                    class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-[#0E8A8A] to-[#129E9E] hover:from-[#0A6C6C] hover:to-[#0E8A8A] text-white font-black text-base sm:text-lg shadow-xl shadow-[#0E8A8A]/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
                     🎉 完成测试！解锁我的专属学习超能力报告
                 </button>
-                <p id="submitHint" class="text-xs text-gray-500 mt-3">系统将自动分析孩子的学习通道与八大智能分布，并生成可下载的 A4 专业诊断档案</p>
+                <p id="submitHint" class="text-xs text-[#5A7070] mt-3.5 max-w-lg mx-auto">系统将自动分析孩子的学习通道与八大智能分布，并生成可下载的 A4 专业诊断档案</p>
             </div>
         </div>
 
         <!-- ==================== 报告输出区域（双页专业诊断档案） ==================== -->
         <section id="reportSection" class="hidden mt-4">
             <!-- 顶部导师署名、Google Drive 自动同步状态与导出操作栏 -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 mb-5 border-2 border-[#0E8A8A]/30 shadow-md space-y-3.5">
+            <div class="elevated-shell rounded-2xl p-4 sm:p-5 mb-6 space-y-3.5">
                 <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-                    <div class="text-sm font-bold text-[#0E8A8A] flex items-center gap-2">
+                    <div class="text-sm font-bold text-[#0B7474] flex items-center gap-2">
                         <span class="text-lg">🎉</span>
                         <span id="reportToolbarTitle">专属专业诊断档案已生成！可按需微调导师署名：</span>
                     </div>
                     <div class="flex items-center gap-2 w-full lg:w-auto">
-                        <label id="lblAssessorName" for="assessorNameInput" class="text-xs font-bold text-gray-600 shrink-0">👨‍🏫 指导导师：</label>
+                        <label id="lblAssessorName" for="assessorNameInput" class="text-xs font-bold text-[#4E6565] shrink-0">👨‍🏫 指导导师：</label>
                         <input type="text" id="assessorNameInput" value="TEAM导师" oninput="syncAssessorInfo()"
-                            class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-[#FAF6EF] border border-[#0E8A8A]/35 text-xs sm:text-sm font-bold text-[#243838] focus:outline-none focus:border-[#0E8A8A]">
+                            class="field-control w-full sm:w-52 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
                     </div>
                 </div>
 
                 <!-- 导出与云端归档按钮行 -->
-                <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-gray-100">
+                <div class="flex flex-wrap items-center gap-2.5 pt-2.5 border-t border-[#0E8A8A]/10">
                     <button id="btnDownloadReportPdf" type="button" onclick="exportReportToPDF()"
-                        class="px-4 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0B6E6E] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                        class="px-4 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0A6C6C] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
                         <span>📥</span><span id="txtBtnReportPdf">下载双页专业报告 (A4 PDF)</span>
                     </button>
                     <button id="btnDownloadReportPng" type="button" onclick="exportReportToPNG()"
-                        class="px-4 py-2.5 rounded-xl bg-[#EE8135] hover:bg-[#D46B22] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                        class="px-4 py-2.5 rounded-xl bg-[#EE8135] hover:bg-[#D16820] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
                         <span>🖼️</span><span id="txtBtnReportPng">保存信笺高清长图 (PNG)</span>
                     </button>
                     <button id="btnManualSyncDrive" type="button" onclick="uploadReportPngToDrive(true)"
-                        class="px-4 py-2.5 rounded-xl bg-[#E6F4F3] hover:bg-[#D2ECEA] text-[#0E8A8A] font-bold text-xs sm:text-sm border border-[#0E8A8A]/30 transition-all flex items-center gap-1.5">
+                        class="px-4 py-2.5 rounded-xl bg-[#EBF6F5] hover:bg-[#D8EEEC] text-[#0B7474] font-bold text-xs sm:text-sm border border-[#0E8A8A]/20 transition-all flex items-center gap-1.5">
                         <span>☁️</span><span id="txtBtnSyncDrive">重新同步至 Google Drive</span>
                     </button>
                     <button id="btnBottomReset" type="button" onclick="resetQuiz()"
@@ -293,7 +586,7 @@
                 </div>
 
                 <!-- Google Drive 自动归档状态指示条 -->
-                <div id="driveSyncStatus" class="text-xs font-medium px-3.5 py-2 rounded-xl bg-[#FAF6EF] text-gray-600 border border-gray-200 flex items-center gap-2">
+                <div id="driveSyncStatus" class="text-xs font-medium px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] text-[#4E6565] border border-[#0E8A8A]/12 flex items-center gap-2">
                     <span>☁️</span>
                     <span id="driveSyncText">等待生成报告后自动归档至老师 Google Drive...</span>
                 </div>
@@ -303,115 +596,114 @@
             <div id="reportCaptureArea" class="space-y-6">
 
                 <!-- ===== 报告第 1 页：档案抬头 + 学习风格深度解析 + 三大主科秘籍 ===== -->
-                <div id="reportPage1" class="report-a4-page p-6 sm:p-8 flex flex-col justify-between">
+                <div id="reportPage1" class="report-a4-page p-6 sm:p-9 flex flex-col justify-between">
                     <div>
                         <!-- 顶部档案抬头 -->
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b-2 border-[#0E8A8A]/25">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-[#0E8A8A]/20">
                             <div class="flex items-center gap-3.5">
                                 <div id="reportLogoSlot" class="w-32 sm:w-36 shrink-0"></div>
-                                <div class="border-l-2 border-[#0E8A8A]/25 pl-3.5">
-                                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#EE8135]">Primary Learning Profile</div>
-                                    <h2 id="rptHeaderTitle" class="text-lg sm:text-2xl font-black text-[#243838]">小学生学习偏好与天赋诊断档案</h2>
-                                    <p id="rptHeaderTheory" class="text-[11px] text-gray-500 mt-0.5">理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论</p>
+                                <div class="border-l border-[#0E8A8A]/20 pl-3.5">
+                                    <h2 id="rptHeaderTitle" class="font-editorial text-xl sm:text-2xl font-bold text-[#182929] leading-snug">学习偏好与天赋诊断档案</h2>
+                                    <p id="rptHeaderTheory" class="text-[11px] text-[#5A7070] mt-1">理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论</p>
                                 </div>
                             </div>
-                            <div class="bg-[#FAF6EF] px-4 py-2.5 rounded-2xl border border-[#0E8A8A]/30 text-center sm:text-right w-full sm:w-auto shrink-0">
-                                <div class="text-lg font-black text-[#243838]" id="reportStudentName">学生姓名</div>
-                                <div class="text-xs font-bold text-[#0E8A8A]" id="reportStudentMeta">三年级 · 2026-12-10</div>
-                                <div class="text-xs font-bold text-[#4B6363] mt-0.5" id="reportParentPhone">📞 家长联络：012-3456789</div>
-                                <div class="text-[10px] font-mono text-gray-500 mt-0.5" id="reportIdDisplay">档案编号：TEAM-LPA-2026</div>
+                            <div class="bg-[#FAF7F2] px-4 py-3 rounded-2xl border border-[#0E8A8A]/20 text-center sm:text-right w-full sm:w-auto shrink-0">
+                                <div class="font-editorial text-xl font-bold text-[#182929]" id="reportStudentName">学生姓名</div>
+                                <div class="text-xs font-bold text-[#0B7474] mt-0.5 tabular-nums" id="reportStudentMeta">三年级 · 2026-12-10</div>
+                                <div class="text-xs font-bold text-[#465E5E] mt-0.5 tabular-nums" id="reportParentPhone">📞 家长联络：012-3456789</div>
+                                <div class="text-[10px] font-mono text-[#6E8282] mt-0.5 tabular-nums" id="reportIdDisplay">档案编号：TEAM-LPA-2026</div>
                             </div>
                         </div>
 
                         <!-- 模块一：核心学习通道诊断 -->
                         <div class="mt-6">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-2 h-6 rounded-full bg-[#0E8A8A]"></span>
-                                <h3 id="rptSec1Title" class="text-base sm:text-lg font-black text-[#0E8A8A]">一、大脑核心学习通道诊断（孩子怎么学最快？）</h3>
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <span class="rpt-sec-badge bg-[#EBF6F5] text-[#0B7474]">1</span>
+                                <h3 id="rptSec1Title" class="text-base sm:text-lg font-black text-[#0A6C6C]">一、大脑核心学习通道诊断（孩子怎么学最快？）</h3>
                             </div>
-                            <div id="varkSummaryCard" class="rounded-2xl p-5 bg-gradient-to-br from-[#E6F4F3] to-[#FAF6EF] border-2 border-[#0E8A8A]/25"></div>
+                            <div id="varkSummaryCard" class="rounded-2xl p-5 bg-gradient-to-br from-[#EBF6F5] to-[#FAF7F2] border border-[#0E8A8A]/20"></div>
                         </div>
 
                         <!-- 模块二：三大主科提分秘籍 -->
                         <div class="mt-6">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-2 h-6 rounded-full bg-[#EE8135]"></span>
-                                <h3 id="rptSec2Title" class="text-base sm:text-lg font-black text-[#C86419]">二、贴合孩子通道的「三大主科」提分秘籍</h3>
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <span class="rpt-sec-badge bg-[#FEF4E8] text-[#B85814]">2</span>
+                                <h3 id="rptSec2Title" class="text-base sm:text-lg font-black text-[#B85814]">二、贴合孩子通道的「三大主科」提分秘籍</h3>
                             </div>
                             <div id="subjectStrategiesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
                         </div>
                     </div>
 
                     <!-- 第 1 页标准品牌页脚（PNG 导出时自动隐藏） -->
-                    <div class="pdf-only-footer mt-6 pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
+                    <div class="pdf-only-footer mt-7 pt-3.5 border-t border-gray-200 flex justify-between items-center text-xs text-[#5A7070] font-medium">
                         <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
                         <span id="rptP1FooterRight">第 1 页 / 共 2 页 · 学习通道与主科策略诊断</span>
                     </div>
                 </div>
 
                 <!-- ===== 报告第 2 页：八大多元智能全景图谱 + Top 2 天赋解析 + 家长 Do's/Don'ts + 导师署名 ===== -->
-                <div id="reportPage2" class="report-a4-page p-6 sm:p-8 flex flex-col justify-between">
+                <div id="reportPage2" class="report-a4-page p-6 sm:p-9 flex flex-col justify-between">
                     <div>
                         <!-- 第 2 页续页小抬头（PNG 导出时自动隐藏） -->
-                        <div class="pdf-only-header flex items-center justify-between pb-3 mb-5 border-b border-gray-200 text-xs text-gray-500">
-                            <span id="rptP2ContTitle" class="font-bold text-[#0E8A8A]">TEAM 小学生学习偏好与天赋诊断档案（续页）</span>
-                            <span>
-                                <strong id="reportStudentNameP2" class="text-[#243838]">学生姓名</strong> ·
+                        <div class="pdf-only-header flex items-center justify-between pb-3 mb-5 border-b border-gray-200 text-xs text-[#5A7070]">
+                            <span id="rptP2ContTitle" class="font-bold text-[#0E8A8A]">TEAM 学习偏好与天赋诊断档案（续页）</span>
+                            <span class="tabular-nums">
+                                <strong id="reportStudentNameP2" class="text-[#1F3232]">学生姓名</strong> ·
                                 <span id="reportIdDisplayP2" class="font-mono">TEAM-LPA-2026</span>
                             </span>
                         </div>
 
                         <!-- 模块三：八大多元智能全景定性图谱 -->
                         <div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2 h-6 rounded-full bg-[#0E8A8A]"></span>
-                                    <h3 id="rptSec3Title" class="text-base sm:text-lg font-black text-[#0E8A8A]">三、八大多元智能全景图谱（定性分布，非考试分数）</h3>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="rpt-sec-badge bg-[#EBF6F5] text-[#0B7474]">3</span>
+                                    <h3 id="rptSec3Title" class="text-base sm:text-lg font-black text-[#0A6C6C]">三、八大多元智能天赋倾向图谱</h3>
                                 </div>
-                                <span id="rptSec3Legend" class="text-[11px] text-gray-500">🏆 核心闪亮天赋 · ✨ 优势潜能区 · 🌱 稳步成长区</span>
+                                <span id="rptSec3Legend" class="text-[11px] text-[#5A7070]">🏆 核心闪亮天赋 · ✨ 优势潜能区 · 🌱 稳步成长区</span>
                             </div>
-                            <div id="allMiSpectrumGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FAF6EF] p-4 rounded-2xl border border-[#0E8A8A]/20"></div>
+                            <div id="allMiSpectrumGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FAF7F2] p-4 rounded-2xl border border-[#0E8A8A]/15"></div>
                         </div>
 
                         <!-- 模块四：两大核心闪亮天赋深度解析 -->
-                        <div class="mt-5">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-2 h-6 rounded-full bg-[#E6245B]"></span>
+                        <div class="mt-6">
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <span class="rpt-sec-badge bg-[#FCECEF] text-[#C41D4C]">4</span>
                                 <h3 id="rptSec4Title" class="text-base sm:text-lg font-black text-[#C41D4C]">四、孩子最耀眼的「两大核心天赋勋章」</h3>
                             </div>
                             <div id="top2MiContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
                         </div>
 
                         <!-- 模块五：家长与补习老师日常引导 Do's & Don'ts 避坑表 -->
-                        <div class="mt-5">
-                            <div class="flex items-center gap-2 mb-3">
-                                <span class="w-2 h-6 rounded-full bg-[#EE8135]"></span>
-                                <h3 id="rptSec5Title" class="text-base sm:text-lg font-black text-[#C86419]">五、家长与老师日常引导「黄金避坑指南」</h3>
+                        <div class="mt-6">
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <span class="rpt-sec-badge bg-[#FEF4E8] text-[#B85814]">5</span>
+                                <h3 id="rptSec5Title" class="text-base sm:text-lg font-black text-[#B85814]">五、家长与老师日常引导「黄金避坑指南」</h3>
                             </div>
                             <div id="parentDosDontsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5"></div>
                         </div>
 
                         <!-- 机构信息与导师署名栏 -->
-                        <div class="bg-[#FAF6EF] rounded-xl p-4 border-2 border-dashed border-[#0E8A8A]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+                        <div class="bg-[#FAF7F2] rounded-2xl p-4 sm:p-5 border border-dashed border-[#0E8A8A]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
                             <div class="space-y-1">
-                                <div id="rptDisclaimer" class="text-gray-500">本报告结合学生现场作答倾向生成，旨在协助家长与教师制定个性化学习支持策略。</div>
-                                <div id="rptOrgUnit" class="font-bold text-[#0E8A8A]">评估与指导单位：Teenagers Affirmation Movement (TEAM)</div>
+                                <div id="rptDisclaimer" class="text-[#5A7070]">本报告结合学生现场作答倾向生成，旨在协助家长与教师制定个性化学习支持策略。</div>
+                                <div id="rptOrgUnit" class="font-bold text-[#0B7474]">评估与指导单位：Teenagers Affirmation Movement (TEAM)</div>
                             </div>
                             <div class="flex items-center gap-6 shrink-0 pt-2 sm:pt-0">
                                 <div>
-                                    <div id="rptLblFacilitator" class="text-[11px] text-gray-400 mb-0.5">测评解读导师</div>
-                                    <div id="reportAssessorSign" class="font-extrabold text-sm text-[#243838] border-b border-gray-400 pb-0.5 min-w-[120px]">TEAM导师</div>
+                                    <div id="rptLblFacilitator" class="text-[11px] text-[#6E8282] mb-0.5">测评解读导师</div>
+                                    <div id="reportAssessorSign" class="font-extrabold text-sm text-[#1F3232] border-b border-[#98ADAD] pb-0.5 min-w-[120px]">TEAM导师</div>
                                 </div>
                                 <div>
-                                    <div id="rptLblSignDate" class="text-[11px] text-gray-400 mb-0.5">测试报告日期</div>
-                                    <div id="reportSignDate" class="font-bold text-sm text-[#243838] border-b border-gray-400 pb-0.5 min-w-[90px]">2026-12-10</div>
+                                    <div id="rptLblSignDate" class="text-[11px] text-[#6E8282] mb-0.5">测试报告日期</div>
+                                    <div id="reportSignDate" class="font-bold text-sm text-[#1F3232] border-b border-[#98ADAD] pb-0.5 min-w-[96px] tabular-nums">2026-12-10</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- 第 2 页标准品牌页脚（PNG 导出时自动隐藏） -->
-                    <div class="pdf-only-footer mt-6 pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
+                    <div class="pdf-only-footer mt-7 pt-3.5 border-t border-gray-200 flex justify-between items-center text-xs text-[#5A7070] font-medium">
                         <span class="font-bold text-[#0E8A8A]">Teenagers Affirmation Movement (TEAM)</span>
                         <span id="rptP2FooterRight">第 2 页 / 共 2 页 · 多元智能全景与行动指南</span>
                     </div>
@@ -422,12 +714,12 @@
 
     <!-- ==================== 视图三：纸质版空白问卷（双页标准 A4，一键下载 PDF） ==================== -->
     <section id="paperModeSection" class="hidden max-w-5xl mx-auto px-3 sm:px-6 mt-6">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 mb-5 border-2 border-[#0E8A8A]/30 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div id="paperToolbarDesc" class="text-sm font-bold text-[#243838]">
+        <div class="elevated-shell rounded-2xl p-4 sm:p-5 mb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div id="paperToolbarDesc" class="text-sm font-bold text-[#1F3232]">
                 📄 线下纸质版空白问卷预览（标准双页 A4 排版，可直接下载 PDF 双面打印发放）
             </div>
             <button id="btnDownloadPaperPdf" type="button" onclick="exportPaperToPDF()"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0B6E6E] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0E8A8A] hover:bg-[#0A6C6C] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
                 <span>📥</span><span id="txtBtnPaperPdf">下载双页空白问卷 (A4 PDF)</span>
             </button>
         </div>
@@ -439,7 +731,7 @@
                     <div class="flex items-center justify-between pb-4 mb-4 border-b-2 border-[#0E8A8A]">
                         <div id="paperLogoSlot" class="w-36"></div>
                         <div class="text-right">
-                            <h2 id="paperHeaderTitle" class="text-xl font-black text-[#0E8A8A]">小学生学习偏好与天赋自测问卷</h2>
+                            <h2 id="paperHeaderTitle" class="text-xl font-black text-[#0E8A8A]">学习偏好与天赋自测问卷</h2>
                             <p id="paperHeaderSub" class="text-xs text-gray-500">Learning Styles (VARK) &amp; Multiple Intelligences Self-Check</p>
                         </div>
                     </div>
@@ -501,8 +793,54 @@
         </div>
     </section>
 
+    <!-- 专业机构页脚（双语同步，不包含在 PDF/PNG 导出区域内） -->
+    <footer class="max-w-5xl mx-auto px-3 sm:px-6 mt-14">
+        <div class="elevated-shell rounded-3xl overflow-hidden">
+            <div class="h-1 bg-gradient-to-r from-[#0C7E7E] via-[#14A098] to-[#DF7126]"></div>
+            <div class="p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-8">
+                <!-- 第 1 栏：TEAM 机构标识 -->
+                <div class="md:col-span-4 space-y-3">
+                    <div id="footerLogoSlot" class="w-32 sm:w-36"></div>
+                    <div>
+                        <div class="font-editorial text-base font-bold text-[#182929]">Teenagers Affirmation Movement (TEAM)</div>
+                        <p id="footerOrgRole" class="text-xs font-semibold text-[#0C7E7E] mt-1">评估与指导单位 · TEAM导师团队</p>
+                    </div>
+                </div>
+
+                <!-- 第 2 栏：理论架构与快捷切换 -->
+                <div class="md:col-span-4 space-y-2.5">
+                    <div id="footerFrameworkHeading" class="text-xs font-extrabold uppercase tracking-wider text-[#182929]">评估与指导架构</div>
+                    <p id="footerFrameworkText" class="text-xs text-[#526767] leading-relaxed">
+                        理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论
+                    </p>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs font-bold text-[#0C7E7E]">
+                        <button type="button" onclick="switchMode('interactive')" id="footerLinkInteractive" class="hover:underline">互动自测模式</button>
+                        <span class="text-[#182929]/20" aria-hidden="true">·</span>
+                        <button type="button" onclick="switchMode('guide')" id="footerLinkGuide" class="hover:underline">开场导览</button>
+                        <span class="text-[#182929]/20" aria-hidden="true">·</span>
+                        <button type="button" onclick="switchMode('paper')" id="footerLinkPaper" class="hover:underline">纸质版问卷</button>
+                    </div>
+                </div>
+
+                <!-- 第 3 栏：隐私与使用说明 -->
+                <div class="md:col-span-4 space-y-2.5">
+                    <div id="footerPrivacyHeading" class="text-xs font-extrabold uppercase tracking-wider text-[#182929]">隐私与使用说明</div>
+                    <p id="footerPrivacyText" class="text-xs text-[#526767] leading-relaxed">
+                        本自测资料仅用于 TEAM 学习偏好分析、报告生成与家长沟通指导，绝不作任何商业用途。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 底部版权与教育免责声明条 -->
+            <div class="bg-[#F9F4EB] border-t border-[#182929]/10 px-6 sm:px-9 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#526767]">
+                <span id="footerCopyright" class="font-semibold text-[#182929]">© 2026 Teenagers Affirmation Movement (TEAM). 保留所有权利。</span>
+                <span id="footerDisclaimer" class="text-center sm:text-right">本工具为教育性学习偏好与天赋倾向探索，非临床或心理医学诊断。</span>
+            </div>
+        </div>
+    </footer>
+
     <!-- 底部提示 Toast（替代浏览器原生 alert） -->
-    <div id="toastBox" class="hide fixed bottom-6 left-1/2 z-50 bg-[#243838] text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl border border-white/15 max-w-[90vw] text-center">
+    <div id="toastBox" class="hide fixed bottom-6 left-1/2 z-50 bg-[#1F3232] text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-2xl border border-white/15 max-w-[90vw] text-center">
         提示信息
     </div>
 
@@ -537,10 +875,10 @@
         // ==================== 2. 完整双语界面词典 (zh / en) ====================
         const UI_TEXT = {
             zh: {
-                docTitle: 'TEAM 小学生学习偏好与天赋自测卡',
-                headerSubtitle: '小学生学习偏好与天赋自测卡',
+                docTitle: 'TEAM 学习偏好与天赋自测卡',
+                headerSubtitle: '学习偏好与天赋自测卡',
                 btnInteractive: '💻 互动自测模式',
-                btnGuide: '📖 5分钟开场导览',
+                btnGuide: '📖 开场导览',
                 btnPaper: '📄 纸质版问卷 (下载PDF)',
                 btnTopReset: '🔄 重设全部内容',
                 lblName: '🧒 你的名字',
@@ -556,7 +894,7 @@
                 phPhone: '例如：012-3456789',
                 lblDate: '📅 评估日期',
 
-                guideBadge: '30 分钟测评 · 前 5 分钟暖场导览',
+                guideBadge: '测评暖场导览',
                 guideTitle: '欢迎来到「学习超能力大探索」🚀',
                 guideDesc: '每个孩子的大脑都有自己最喜欢的接收方式，找到对了的方法，学习就会变得更轻松！',
                 guideCard1Title: '1. 这不是考试，完全不打分',
@@ -596,15 +934,15 @@
                 driveSuccess: (fn, phone) => `已自动归档至老师 Google Drive（文件名：${fn}，含家长联络：${phone}）`,
                 driveFail: '自动云端同步受网络影响未完成，您仍可点击上方按钮手动下载 PDF/PNG 或重试同步。',
 
-                rptHeaderTitle: '小学生学习偏好与天赋诊断档案',
+                rptHeaderTitle: '学习偏好与天赋诊断档案',
                 rptHeaderTheory: '理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论',
                 rptPhonePrefix: '📞 家长联络：',
                 rptIdPrefix: '档案编号：',
                 rptSec1Title: '一、大脑核心学习通道诊断（孩子怎么学最快？）',
                 rptSec2Title: '二、贴合孩子通道的「三大主科」提分秘籍',
                 rptP1FooterRight: '第 1 页 / 共 2 页 · 学习通道与主科策略诊断',
-                rptP2ContTitle: 'TEAM 小学生学习偏好与天赋诊断档案（续页）',
-                rptSec3Title: '三、八大多元智能全景图谱（定性分布，非考试分数）',
+                rptP2ContTitle: 'TEAM 学习偏好与天赋诊断档案（续页）',
+                rptSec3Title: '三、八大多元智能天赋倾向图谱',
                 rptSec3Legend: '🏆 核心闪亮天赋 · ✨ 优势潜能区 · 🌱 稳步成长区',
                 rptSec4Title: '四、孩子最耀眼的「两大核心天赋勋章」',
                 rptSec5Title: '五、家长与老师日常引导「黄金避坑指南」',
@@ -613,7 +951,7 @@
                 rptLblFacilitator: '测评解读导师',
                 rptLblSignDate: '测试报告日期',
                 rptP2FooterRight: '第 2 页 / 共 2 页 · 多元智能全景与行动指南',
-                pngUnifiedSub: '小学生学习风格与多元智能专属诊断档案',
+                pngUnifiedSub: '学习风格与多元智能专属诊断档案',
 
                 varkCertDual: '⚡ 双核学习超能力认证',
                 varkCertSingle: '⚡ 主导学习超能力认证',
@@ -633,7 +971,7 @@
 
                 paperToolbarDesc: '📄 线下纸质版空白问卷预览（标准双页 A4 排版，可直接下载 PDF 双面打印发放）',
                 btnPaperPdf: '下载双页空白问卷 (A4 PDF)',
-                paperHeaderTitle: '小学生学习偏好与天赋自测问卷',
+                paperHeaderTitle: '学习偏好与天赋自测问卷',
                 paperHeaderSub: 'Learning Styles (VARK) & Multiple Intelligences Self-Check',
                 paperStudentInfoHtml: `
                     <div>学生姓名：____________________________</div>
@@ -687,16 +1025,16 @@
                 toastLangSwitched: '🌐 已切换为中文版',
                 demoName: '林子轩',
                 demoGradeIndex: 3, // Standard 3
-                pdfReportFile: (date, name) => `${date}_${name}_TEAM小学生学习力诊断报告.pdf`,
+                pdfReportFile: (date, name) => `${date}_${name}_TEAM学习偏好与天赋诊断报告.pdf`,
                 pngReportFile: (date, name) => `${date}_${name}_TEAM学习力报告.png`,
                 drivePngFile: (date, name, grade) => `${date}_${name}_${grade}_TEAM学习力报告.png`,
-                pdfPaperFile: 'TEAM_小学生学习偏好自测问卷_可打印双页版.pdf'
+                pdfPaperFile: 'TEAM_学习偏好与天赋自测问卷_可打印双页版.pdf'
             },
             en: {
-                docTitle: 'TEAM Primary Learning Preference & Talent Profile',
-                headerSubtitle: 'Primary Learning Preference & Talent Profile',
+                docTitle: 'TEAM Learning Preference & Talent Profile',
+                headerSubtitle: 'Learning Preference & Talent Profile',
                 btnInteractive: '💻 Interactive Quiz',
-                btnGuide: '📖 5-Min Intro Guide',
+                btnGuide: '📖 Intro Guide',
                 btnPaper: '📄 Paper Version (PDF)',
                 btnTopReset: '🔄 Reset All',
                 lblName: '🧒 Student Name',
@@ -712,7 +1050,7 @@
                 phPhone: 'e.g. 012-3456789',
                 lblDate: '📅 Assessment Date',
 
-                guideBadge: '30-Min Session · First 5-Min Warm-Up Guide',
+                guideBadge: 'Warm-Up Guide',
                 guideTitle: 'Welcome to the "Learning Superpower Quest" 🚀',
                 guideDesc: 'Every child\'s brain has a favourite way to absorb information. When we match the right method, learning becomes joyful and effortless!',
                 guideCard1Title: '1. Not a Test — Zero Scores!',
@@ -752,15 +1090,15 @@
                 driveSuccess: (fn, phone) => `Auto-saved to teacher's Google Drive (File: ${fn} | Parent: ${phone})`,
                 driveFail: 'Cloud auto-sync interrupted by network. You can still download PDF/PNG above or retry sync.',
 
-                rptHeaderTitle: 'Primary Learning Preference & Talent Profile',
+                rptHeaderTitle: 'Learning Preference & Talent Profile',
                 rptHeaderTheory: 'Framework: Fleming VARK Learning Styles × Howard Gardner Multiple Intelligences',
                 rptPhonePrefix: '📞 Parent Contact: ',
                 rptIdPrefix: 'Report ID: ',
                 rptSec1Title: '1. Core Brain Learning Channel (How Does Your Child Learn Fastest?)',
                 rptSec2Title: '2. Tailored Strategies for Malaysia Primary Core Subjects',
                 rptP1FooterRight: 'Page 1 of 2 · Learning Channel & Core Subject Strategies',
-                rptP2ContTitle: 'TEAM Primary Learning Preference & Talent Profile (Cont.)',
-                rptSec3Title: '3. Full 8 Multiple Intelligences Spectrum (Qualitative Profile — Not Exam Marks)',
+                rptP2ContTitle: 'TEAM Learning Preference & Talent Profile (Cont.)',
+                rptSec3Title: '3. Full 8 Multiple Intelligences Strength Map',
                 rptSec3Legend: '🏆 Core Shining Talent · ✨ Strong Potential · 🌱 Growing Area',
                 rptSec4Title: '4. Your Child\'s Top 2 Shining Talent Badges',
                 rptSec5Title: '5. Daily Guidance for Parents & Tutors (Do\'s & Don\'ts)',
@@ -769,7 +1107,7 @@
                 rptLblFacilitator: 'Facilitator',
                 rptLblSignDate: 'Date Issued',
                 rptP2FooterRight: 'Page 2 of 2 · Multiple Intelligences & Action Guide',
-                pngUnifiedSub: 'Primary Learning Styles & Multiple Intelligences Diagnostic Profile',
+                pngUnifiedSub: 'Learning Styles & Multiple Intelligences Diagnostic Profile',
 
                 varkCertDual: '⚡ Dual-Channel Learning Superpower',
                 varkCertSingle: '⚡ Primary Learning Superpower',
@@ -789,7 +1127,7 @@
 
                 paperToolbarDesc: '📄 Printable Blank Worksheet Preview (2-Page A4 Layout — Ready for Double-Sided Printing)',
                 btnPaperPdf: 'Download Blank Worksheet (A4 PDF)',
-                paperHeaderTitle: 'Primary Learning Preference & Talent Worksheet',
+                paperHeaderTitle: 'Learning Preference & Talent Worksheet',
                 paperHeaderSub: 'Learning Styles (VARK) & Multiple Intelligences Self-Check',
                 paperStudentInfoHtml: `
                     <div>Student Name: _________________________</div>
@@ -1216,11 +1554,14 @@
             document.getElementById('headerLogoSlot').innerHTML = getTeamLogoSVG();
             document.getElementById('reportLogoSlot').innerHTML = getTeamLogoSVG();
             document.getElementById('paperLogoSlot').innerHTML = getTeamLogoSVG();
+            const footerLogoEl = document.getElementById('footerLogoSlot');
+            if (footerLogoEl) footerLogoEl.innerHTML = getTeamLogoSVG();
 
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('testDate').value = today;
 
             applyLanguageUI(false);
+            initAutoPlayChillBgm();
         }
 
         // 中/英一键切换函数（保留全部已填资料与作答，报告页也可实时切换语言！）
@@ -1248,11 +1589,11 @@
             const btnZh = document.getElementById('btnLangZh');
             const btnEn = document.getElementById('btnLangEn');
             if (currentLang === 'zh') {
-                btnZh.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm';
-                btnEn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]';
+                btnZh.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0E8A8A] text-white shadow-sm';
+                btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-[#3D5757] hover:text-[#0E8A8A] hover:bg-white/70';
             } else {
-                btnEn.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all bg-[#0E8A8A] text-white shadow-sm';
-                btnZh.className = 'px-3 py-1 rounded-xl text-xs font-extrabold transition-all text-[#0E8A8A] hover:bg-[#E6F4F3]';
+                btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0E8A8A] text-white shadow-sm';
+                btnZh.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-[#3D5757] hover:text-[#0E8A8A] hover:bg-white/70';
             }
 
             // 头部导航与基本信息栏
@@ -1367,26 +1708,26 @@
                 const chosen = userAnswers[q.id];
                 const card = document.createElement('div');
                 card.id = `q-card-${q.id}`;
-                card.className = `q-card bg-white/95 rounded-2xl p-4 sm:p-5 border-2 border-transparent shadow-sm ${chosen !== undefined ? 'answered' : ''}`;
+                card.className = `q-card bg-white rounded-2xl p-4 sm:px-5 sm:py-4.5 border border-[#0E8A8A]/10 ${chosen !== undefined ? `answered answered-${chosen}` : ''}`;
                 card.innerHTML = `
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
                         <div class="flex items-start gap-3">
-                            <span class="w-8 h-8 rounded-xl ${q.part === 1 ? 'bg-[#E6F4F3] text-[#0E8A8A]' : 'bg-[#FBF0DF] text-[#C86419]'} font-black text-sm flex items-center justify-center shrink-0 mt-0.5">${q.id}</span>
+                            <span class="q-num tabular-nums w-8 h-8 rounded-xl ${q.part === 1 ? 'bg-[#EBF6F5] text-[#0B7474]' : 'bg-[#FEF3E6] text-[#B85814]'} font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">${q.id}</span>
                             <p class="text-sm sm:text-base font-bold text-[#243838] leading-snug">
                                 <span class="mr-1">${q.icon}</span>${q[currentLang]}
                             </p>
                         </div>
                         <div class="grid grid-cols-3 gap-2 shrink-0 md:w-[340px]">
                             <button type="button" id="opt-${q.id}-2" onclick="selectOption(${q.id}, 2)"
-                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-[#0E8A8A] text-xs font-bold text-[#243838] ${chosen === 2 ? 'selected-2' : ''}">
+                                class="opt-btn min-h-[44px] py-2.5 px-2 rounded-xl border border-[#D8E2E1] bg-[#FAF7F2] hover:border-[#0E8A8A] hover:bg-[#F1F9F9] text-xs sm:text-[13px] font-bold text-[#1F3232] ${chosen === 2 ? 'selected-2' : ''}">
                                 ${L.opt2}
                             </button>
                             <button type="button" id="opt-${q.id}-1" onclick="selectOption(${q.id}, 1)"
-                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-[#EE8135] text-xs font-bold text-[#243838] ${chosen === 1 ? 'selected-1' : ''}">
+                                class="opt-btn min-h-[44px] py-2.5 px-2 rounded-xl border border-[#D8E2E1] bg-[#FAF7F2] hover:border-[#EE8135] hover:bg-[#FEF6EE] text-xs sm:text-[13px] font-bold text-[#1F3232] ${chosen === 1 ? 'selected-1' : ''}">
                                 ${L.opt1}
                             </button>
                             <button type="button" id="opt-${q.id}-0" onclick="selectOption(${q.id}, 0)"
-                                class="opt-btn py-2.5 px-1.5 rounded-xl border-2 border-gray-200 bg-[#FAF6EF] hover:border-gray-400 text-xs font-bold text-[#243838] ${chosen === 0 ? 'selected-0' : ''}">
+                                class="opt-btn min-h-[44px] py-2.5 px-2 rounded-xl border border-[#D8E2E1] bg-[#FAF7F2] hover:border-[#64748B] hover:bg-[#F3F5F7] text-xs sm:text-[13px] font-bold text-[#1F3232] ${chosen === 0 ? 'selected-0' : ''}">
                                 ${L.opt0}
                             </button>
                         </div>
@@ -1421,6 +1762,7 @@
 
         // 顶部模式切换
         function switchMode(mode) {
+            playUiTick();
             currentMode = mode;
             const interactiveEl = document.getElementById('interactiveModeSection');
             const guideEl = document.getElementById('guideModeSection');
@@ -1435,30 +1777,313 @@
             guideEl.classList.add('hidden');
             paperEl.classList.add('hidden');
 
-            btnInt.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all';
-            btnGui.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#FBF0DF] text-[#9A5B13] hover:bg-[#F5E1C2] transition-all';
-            btnPap.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#E6F4F3] text-[#0E8A8A] hover:bg-[#D2ECEA] transition-all';
+            btnInt.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#466060] hover:text-[#0E8A8A] hover:bg-white/70 transition-all';
+            btnGui.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#466060] hover:text-[#C25E18] hover:bg-white/70 transition-all';
+            btnPap.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#466060] hover:text-[#0E8A8A] hover:bg-white/70 transition-all';
 
             if (mode === 'interactive') {
                 interactiveEl.classList.remove('hidden');
                 infoBar.classList.remove('hidden');
-                btnInt.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
+                btnInt.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
             } else if (mode === 'guide') {
                 guideEl.classList.remove('hidden');
                 infoBar.classList.add('hidden');
-                btnGui.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#EE8135] text-white shadow-sm transition-all';
+                btnGui.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#EE8135] text-white shadow-sm transition-all';
             } else if (mode === 'paper') {
                 paperEl.classList.remove('hidden');
                 infoBar.classList.add('hidden');
-                btnPap.className = 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
+                btnPap.className = 'mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0E8A8A] text-white shadow-sm transition-all';
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 点击选项 + 初次作答平滑滚动到下一题
+        // ==================== 互动音效与 Chill 轻音乐引擎（纯 Web Audio API，零外部依赖） ====================
+        let audioCtx = null;
+        let sfxEnabled = true;
+        let bgmPlaying = false;
+        let bgmTimer = null;
+        let bgmMasterGain = null;
+        let bgmStep = 0;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.18, type = 'sine', volume = 0.08, delay = 0) {
+            if (!sfxEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.014);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playOptionSfx(scoreValue) {
+            if (scoreValue === 2) {
+                // 非常像我：清脆欢快卡林巴双音
+                playTone(587.33, 0.14, 'triangle', 0.075, 0);
+                playTone(880.00, 0.22, 'sine', 0.085, 0.055);
+            } else if (scoreValue === 1) {
+                // 有点像我：温暖柔和拨弦
+                playTone(523.25, 0.16, 'triangle', 0.065, 0);
+                playTone(659.25, 0.18, 'sine', 0.055, 0.045);
+            } else {
+                // 不太像我：轻巧木琴低音
+                playTone(392.00, 0.14, 'sine', 0.06, 0);
+            }
+        }
+
+        function playUiTick() {
+            playTone(660, 0.07, 'sine', 0.035, 0);
+        }
+
+        function playMilestoneSfx() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                playTone(f, 0.26, 'triangle', 0.075, idx * 0.07);
+            });
+        }
+
+        function playCelebrationSfx() {
+            [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, idx) => {
+                playTone(f, 0.36, 'triangle', 0.08, idx * 0.075);
+            });
+        }
+
+        // Chill Lo-Fi 温暖电钢 + 卡林巴轻音乐循环（Fmaj7 -> Em7 -> Dm7 -> Cmaj7）
+        const CHILL_CHORDS = [
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [164.81, 196.00, 246.94, 293.66], // Em7
+            [146.83, 174.61, 220.00, 261.63], // Dm7
+            [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ];
+        const CHILL_MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.00];
+
+        function scheduleChillBar() {
+            if (!bgmPlaying) return;
+            const ctx = getAudioCtx();
+            if (!ctx || !bgmMasterGain) return;
+            const now = ctx.currentTime;
+            const chord = CHILL_CHORDS[bgmStep % CHILL_CHORDS.length];
+
+            // 温暖柔焦和弦垫音
+            chord.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.03);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(680, now);
+                gain.gain.setValueAtTime(0.0001, now + i * 0.03);
+                gain.gain.linearRampToValueAtTime(0.032, now + 0.45 + i * 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(bgmMasterGain);
+                osc.start(now + i * 0.03);
+                osc.stop(now + 3.1);
+            });
+
+            // 点缀柔和卡林巴旋律
+            const m1 = CHILL_MELODY[(bgmStep * 2) % CHILL_MELODY.length];
+            const m2 = CHILL_MELODY[(bgmStep * 2 + 1) % CHILL_MELODY.length];
+            [[m1, 0.7], [m2, 1.85]].forEach(([freq, offset]) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + offset);
+                gain.gain.setValueAtTime(0.0001, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.026, now + offset + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.95);
+                osc.connect(gain);
+                gain.connect(bgmMasterGain);
+                osc.start(now + offset);
+                osc.stop(now + offset + 1.0);
+            });
+
+            bgmStep++;
+        }
+
+        function updateAudioButtonsUI() {
+            const btnBgm = document.getElementById('btnToggleBgm');
+            const txtBgm = document.getElementById('txtBtnBgm');
+            const btnSfx = document.getElementById('btnToggleSfx');
+            const iconSfx = document.getElementById('iconSfx');
+            const txtSfx = document.getElementById('txtBtnSfx');
+            const isZh = currentLang === 'zh';
+
+            if (btnBgm && txtBgm) {
+                txtBgm.innerText = isZh ? (bgmPlaying ? '播放中' : '轻音乐') : (bgmPlaying ? 'Playing' : 'Chill BGM');
+                btnBgm.classList.toggle('bgm-playing', bgmPlaying);
+                btnBgm.classList.toggle('bg-[#0C7E7E]', bgmPlaying);
+                btnBgm.classList.toggle('text-white', bgmPlaying);
+                btnBgm.classList.toggle('shadow-sm', bgmPlaying);
+                btnBgm.classList.toggle('text-[#3D5757]', !bgmPlaying);
+            }
+            if (btnSfx && iconSfx && txtSfx) {
+                iconSfx.innerText = sfxEnabled ? '🔊' : '🔇';
+                txtSfx.innerText = isZh ? '音效' : 'SFX';
+                btnSfx.classList.toggle('bg-white', sfxEnabled);
+                btnSfx.classList.toggle('text-[#0C7E7E]', sfxEnabled);
+                btnSfx.classList.toggle('shadow-sm', sfxEnabled);
+                btnSfx.classList.toggle('text-[#6E8282]', !sfxEnabled);
+            }
+
+            // 同步底部专业机构页脚双语文本
+            const setTxt = (id, zhVal, enVal) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = isZh ? zhVal : enVal;
+            };
+            setTxt('footerOrgRole', '评估与指导单位 · TEAM导师团队', 'Assessment & Guidance · TEAM Mentors');
+            setTxt('footerFrameworkHeading', '评估与指导架构', 'Framework & Quick Access');
+            setTxt('footerFrameworkText', '理论依据：Fleming VARK 学习风格模型 × Howard Gardner 多元智能理论', 'Theoretical Basis: Fleming\'s VARK Model × Howard Gardner\'s Multiple Intelligences');
+            setTxt('footerLinkInteractive', '互动自测模式', 'Interactive Mode');
+            setTxt('footerLinkGuide', '开场导览', 'Intro Guide');
+            setTxt('footerLinkPaper', '纸质版问卷', 'Printable Worksheet');
+            setTxt('footerPrivacyHeading', '隐私与使用说明', 'Privacy & Usage');
+            setTxt('footerPrivacyText', '本自测资料仅用于 TEAM 学习偏好分析、报告生成与家长沟通指导，绝不作任何商业用途。', 'Assessment responses are used solely for learning profile analysis, report generation, and parent consultation by TEAM.');
+            setTxt('footerCopyright', '© 2026 Teenagers Affirmation Movement (TEAM). 保留所有权利。', '© 2026 Teenagers Affirmation Movement (TEAM). All rights reserved.');
+            setTxt('footerDisclaimer', '本工具为教育性学习偏好与天赋倾向探索，非临床或心理医学诊断。', 'Educational learning preference & strength exploration tool; not a clinical or psychological diagnosis.');
+        }
+
+        let bgmUserMuted = false;
+
+        function startChillBgm(silent = false) {
+            if (bgmPlaying) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            bgmPlaying = true;
+            if (!bgmMasterGain) {
+                bgmMasterGain = ctx.createGain();
+                bgmMasterGain.connect(ctx.destination);
+            }
+            bgmMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+            bgmMasterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+            bgmMasterGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 0.7);
+            scheduleChillBar();
+            bgmTimer = setInterval(scheduleChillBar, 2850);
+            updateAudioButtonsUI();
+            if (!silent) {
+                showToast(currentLang === 'zh' ? '🎵 已开启 Chill 舒缓背景轻音乐' : '🎵 Chill ambient BGM is now playing');
+            }
+        }
+
+        function stopChillBgm() {
+            bgmPlaying = false;
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+            if (bgmMasterGain && audioCtx) {
+                bgmMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+                bgmMasterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+            }
+            updateAudioButtonsUI();
+        }
+
+        function initAutoPlayChillBgm() {
+            // 1. 尝试打开页面即自动播放
+            const ctx = getAudioCtx();
+            if (ctx && ctx.state === 'running' && !bgmUserMuted) {
+                startChillBgm(true);
+                return;
+            }
+            // 2. 若浏览器策略限制未交互前自动播放，则在首次点击/轻触/按键时无感自动启动
+            const unlockAndStart = (e) => {
+                if (e && e.target && e.target.closest && e.target.closest('#btnToggleBgm')) return;
+                if (!bgmUserMuted && !bgmPlaying) {
+                    const c = getAudioCtx();
+                    if (c) {
+                        c.resume().then(() => {
+                            if (!bgmUserMuted && !bgmPlaying) startChillBgm(true);
+                        }).catch(() => {});
+                    }
+                }
+                window.removeEventListener('pointerdown', unlockAndStart, true);
+                window.removeEventListener('keydown', unlockAndStart, true);
+            };
+            window.addEventListener('pointerdown', unlockAndStart, true);
+            window.addEventListener('keydown', unlockAndStart, true);
+        }
+
+        function toggleChillBgm() {
+            if (bgmPlaying) {
+                bgmUserMuted = true;
+                stopChillBgm();
+            } else {
+                bgmUserMuted = false;
+                startChillBgm(false);
+            }
+        }
+
+        function toggleSfx() {
+            sfxEnabled = !sfxEnabled;
+            if (sfxEnabled) playUiTick();
+            updateAudioButtonsUI();
+        }
+
+        // 轻量庆祝彩带（解锁报告时绽放，尊重减少动态偏好）
+        function launchCelebrationConfetti() {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const canvas = document.createElement('canvas');
+            canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            document.body.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            const colors = ['#0C7E7E', '#DF7126', '#F2C438', '#D92356', '#14A098'];
+            const pieces = Array.from({ length: 65 }, () => ({
+                x: canvas.width * (0.2 + Math.random() * 0.6),
+                y: canvas.height * 0.35,
+                vx: (Math.random() - 0.5) * 11,
+                vy: -Math.random() * 10 - 3,
+                size: 5 + Math.random() * 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 0.25
+            }));
+            let frames = 0;
+            function step() {
+                frames++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.34;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = Math.max(0, 1 - frames / 95);
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                });
+                if (frames < 95) requestAnimationFrame(step);
+                else canvas.remove();
+            }
+            requestAnimationFrame(step);
+        }
+
+        // 点击选项 + 色彩/音效反馈 + 里程碑提示 + 初次作答平滑滚动到下一题
         function selectOption(qId, scoreValue) {
             const isFirstTimeAnswering = (userAnswers[qId] === undefined);
             userAnswers[qId] = scoreValue;
+            playOptionSfx(scoreValue);
 
             [2, 1, 0].forEach(val => {
                 const btn = document.getElementById(`opt-${qId}-${val}`);
@@ -1468,9 +2093,23 @@
             });
 
             const card = document.getElementById(`q-card-${qId}`);
-            if (card) card.classList.add('answered');
+            if (card) {
+                card.classList.remove('answered-2', 'answered-1', 'answered-0');
+                card.classList.add('answered', `answered-${scoreValue}`);
+            }
 
             updateProgressUI();
+
+            if (isFirstTimeAnswering) {
+                const count = Object.keys(userAnswers).length;
+                if (count === 12) {
+                    playMilestoneSfx();
+                    showToast(currentLang === 'zh' ? '✨ 太棒了！第一关完成，继续探索第二关天赋雷达！' : '✨ Awesome! Part 1 complete — on to Part 2!');
+                } else if (count === questionsData.length) {
+                    playMilestoneSfx();
+                    showToast(currentLang === 'zh' ? '🎉 28 题全部完成！点击下方按钮解锁你的专属报告吧！' : '🎉 All 28 questions complete! Tap below to unlock your report!');
+                }
+            }
 
             if (isFirstTimeAnswering && qId < questionsData.length) {
                 const nextCard = document.getElementById(`q-card-${qId + 1}`);
@@ -1492,6 +2131,10 @@
             const pct = Math.round((answeredCount / total) * 100);
             document.getElementById('progressText').innerText = t().progressCount(answeredCount, total);
             document.getElementById('progressBar').style.width = `${pct}%`;
+            const submitBtn = document.getElementById('btnSubmitQuiz');
+            if (submitBtn) {
+                submitBtn.classList.toggle('ready-pulse', answeredCount === total);
+            }
         }
 
         // 隐藏导师演示模式：连续点击顶部 TEAM Logo 3 次触发
@@ -1530,7 +2173,15 @@
             renderInteractiveQuestions();
             updateProgressUI();
             showToast(L.toastDemo);
-            generateReport(false);
+            generateReport(true);
+            const rptEl = document.getElementById('reportSection');
+            if (rptEl) rptEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const syncTxt = document.getElementById('driveSyncText');
+            if (syncTxt) {
+                syncTxt.innerText = currentLang === 'zh'
+                    ? '演示模式：已自动跳过 Google Drive 云端归档（避免写入示例资料）'
+                    : 'Demo mode: Google Drive auto-archiving skipped to keep your Drive clean.';
+            }
         }
 
         function syncAssessorInfo() {
@@ -1650,10 +2301,8 @@
             document.getElementById('varkSummaryCard').innerHTML = `
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
                     <div>
-                        <span class="inline-block px-3 py-1 rounded-full bg-[#0E8A8A] text-white text-xs font-extrabold mb-1.5">
-                            ${isDualChannel ? L.varkCertDual : L.varkCertSingle}
-                        </span>
-                        <h4 class="text-xl sm:text-2xl font-black text-[#243838]">
+                        <span class="rpt-pill rpt-pill-lg rounded-full bg-[#0C7E7E] text-white font-extrabold mb-2">${isDualChannel ? L.varkCertDual : L.varkCertSingle}</span>
+                        <h4 class="font-editorial text-xl sm:text-2xl font-bold text-[#182929] leading-snug">
                             ${isDualChannel ? `${topVark.profile.title} × ${secondVark.profile.title}` : topVark.profile.title}
                         </h4>
                     </div>
@@ -1699,7 +2348,7 @@
                     <div class="bg-white rounded-xl p-2.5 border border-gray-200/80">
                         <div class="flex items-center justify-between text-xs mb-1.5 gap-1">
                             <span class="font-extrabold text-[#243838]">${mi.icon} ${mi.shortName}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeBg}">${tierText}</span>
+                            <span class="rpt-pill rpt-pill-sm rounded-full font-bold shrink-0 ${badgeBg}">${tierText}</span>
                         </div>
                         <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div class="h-full rounded-full ${barColor}" style="width: ${barWidth};"></div>
@@ -1713,7 +2362,7 @@
                 <div class="bg-gradient-to-br from-[#FFF8F9] to-[#FAF6EF] rounded-2xl p-4 border-2 border-[#E6245B]/20">
                     <div class="flex items-center justify-between mb-2 gap-2">
                         <div class="text-base font-black text-[#243838]">${mi.icon} ${mi.shortName}</div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#E6245B] text-white text-[10px] font-extrabold shrink-0">${L.miBadgeLabel(idx + 1)}</span>
+                        <span class="rpt-pill rpt-pill-md rounded-full bg-[#D92356] text-white font-extrabold shrink-0">${L.miBadgeLabel(idx + 1)}</span>
                     </div>
                     <p class="text-xs text-gray-700 leading-relaxed mb-2">${mi.desc}</p>
                     <div class="text-xs bg-white/90 rounded-xl p-2.5 border border-[#E6245B]/15 text-[#243838]">
@@ -1753,6 +2402,7 @@
             document.getElementById('quizProgressWrapper').classList.add('hidden');
             document.getElementById('quizQuestionsArea').classList.add('hidden');
             document.getElementById('reportSection').classList.remove('hidden');
+            if (!skipAutoDriveSync) { playCelebrationSfx(); launchCelebrationConfetti(); }
 
             if (!skipAutoDriveSync) {
                 document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1807,6 +2457,7 @@
                 const maxH = a4HeightMm - marginMm * 2;
 
                 const stage = document.createElement('div');
+                stage.className = 'export-canvas-stage';
                 stage.style.position = 'fixed';
                 stage.style.left = '-99999px';
                 stage.style.top = '0';
@@ -1896,6 +2547,7 @@
             const page2 = document.getElementById('reportPage2');
 
             const stage = document.createElement('div');
+            stage.className = 'export-canvas-stage';
             stage.style.position = 'fixed';
             stage.style.left = '-99999px';
             stage.style.top = '0';
